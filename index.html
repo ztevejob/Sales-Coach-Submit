@@ -669,6 +669,16 @@
             return String(str || "").trim().toLowerCase().replace(/\s+/g, ' ');
         }
 
+        function getYearMonth(rawDate) {
+            const formatted = formatTanggalDisplay(rawDate);
+            return (formatted && formatted.length >= 7) ? formatted.substring(0, 7) : "";
+        }
+
+        function getActiveYearMonth() {
+            const selectedDate = document.getElementById('tanggalSubmit').value;
+            return getYearMonth(selectedDate) || getYearMonth(new Date().toISOString().split('T')[0]);
+        }
+
         function cekStatusSubmit(namaSales) {
             const statusCell = document.getElementById('valStatus');
             const buktiCell = document.getElementById('valBukti');
@@ -676,10 +686,12 @@
             const infoPerubahan = document.getElementById('infoPerubahan');
 
             const cleanTargetName = cleanStr(namaSales);
+            const targetYearMonth = getActiveYearMonth();
 
             const found = submitHistory.find(row => {
                 const namaDiSheet = cleanStr(row[1]);
-                return namaDiSheet === cleanTargetName;
+                const bulanDiSheet = getYearMonth(row[0]);
+                return namaDiSheet === cleanTargetName && bulanDiSheet === targetYearMonth;
             });
 
             if (found) {
@@ -695,7 +707,7 @@
                 btnKirim.disabled = true;
                 btnKirim.style.backgroundColor = "#94a3b8";
                 btnKirim.style.cursor = "not-allowed";
-                btnKirim.textContent = "Sudah Submit (Tidak Bisa Kirim Lagi)";
+                btnKirim.textContent = "Sudah Submit Bulan Ini (Tidak Bisa Kirim Lagi)";
                 if (infoPerubahan) infoPerubahan.style.display = 'block';
             } else {
                 statusCell.innerHTML = `<span class="status-badge belum">⚠️ Belum Submit</span>`;
@@ -708,6 +720,13 @@
                 if (infoPerubahan) infoPerubahan.style.display = 'none';
             }
         }
+
+        document.getElementById('tanggalSubmit').addEventListener('change', function() {
+            const currentName = document.getElementById('nama').value.trim();
+            if (currentName) {
+                cekStatusSubmit(currentName);
+            }
+        });
 
         const searchInput = document.getElementById('searchNama');
         const autocompleteList = document.getElementById('autocompleteList');
@@ -859,13 +878,15 @@
                 return;
             }
 
+            const targetYearMonth = getYearMonth(tanggalInput);
             const sudahPernahSubmit = submitHistory.some(row => {
                 const namaDiSheet = cleanStr(row[1]);
-                return namaDiSheet === cleanTypedName;
+                const bulanDiSheet = getYearMonth(row[0]);
+                return namaDiSheet === cleanTypedName && bulanDiSheet === targetYearMonth;
             });
 
             if (sudahPernahSubmit) {
-                alert(`Staff atas nama "${typedNameInput}" sudah tercatat melakukan submit. Jika ingin melakukan perubahan, silakan hubungi trainer untuk perbaikan.`);
+                alert(`Staff atas nama "${typedNameInput}" sudah tercatat melakukan submit pada periode ${targetYearMonth}. Jika ingin melakukan perubahan, silakan hubungi trainer untuk perbaikan.`);
                 loading.style.display = 'none';
                 btnKirim.style.display = 'block';
                 return;
@@ -945,14 +966,12 @@
                 filteredStores = filteredStores.filter(s => cleanStr(s) === selectedStore);
             }
 
+            const currentYear = String(new Date().getFullYear());
             let filteredSubmits = submitHistory.filter(row => {
-                let timestamp = formatTanggalDisplay(row[0]);
-                if (!selectedBulan) return true; 
-                
-                if (!timestamp || timestamp.length < 7) return false;
-
-                let bulan = timestamp.substring(5, 7);
-                return bulan === selectedBulan;
+                let ym = getYearMonth(row[0]);
+                if (!selectedBulan) return true;
+                if (!ym) return false;
+                return ym === `${currentYear}-${selectedBulan}`;
             });
 
             let html = `<tr>
@@ -1100,18 +1119,15 @@
                 staffList.forEach((staff, i) => {
                     const staffName = cleanStr(staff[2]);
                     
+                    const currentYear = String(new Date().getFullYear());
                     const matchedSubmits = submitHistory.filter(sub => {
                         let namaDiSub = cleanStr(sub[1]);
-                        let formattedDate = formatTanggalDisplay(sub[0]);
+                        let ym = getYearMonth(sub[0]);
                         
                         if (namaDiSub !== staffName) return false;
                         if (!selectedBulan) return true;
                         
-                        if (formattedDate.length >= 7) {
-                            let bulanSub = formattedDate.substring(5, 7);
-                            return bulanSub === selectedBulan;
-                        }
-                        return false;
+                        return ym === `${currentYear}-${selectedBulan}`;
                     });
 
                     const subMatch = matchedSubmits.length > 0 ? matchedSubmits[matchedSubmits.length - 1] : null;
@@ -1136,10 +1152,17 @@
         }
 
         // Fungsi Modal Lihat Toko per AM
+        function getMonthlySubmitsForReport() {
+            const selectedBulan = document.getElementById('filterBulanRekap').value;
+            const currentYear = String(new Date().getFullYear());
+            const targetYm = selectedBulan ? `${currentYear}-${selectedBulan}` : getActiveYearMonth();
+            return submitHistory.filter(row => getYearMonth(row[0]) === targetYm);
+        }
+
         function openAmStoreDetailModal(amName) {
             document.getElementById('amStoreModalTitle').textContent = `🏬 Rincian Toko & Staff - AM: ${amName}`;
             const tabel = document.getElementById('tabelDetailAmStore');
-            const submittedNames = new Set(submitHistory.map(row => cleanStr(row[1])));
+            const submittedNames = new Set(getMonthlySubmitsForReport().map(row => cleanStr(row[1])));
 
             const validStaffMaster = masterData.filter(row => {
                 const nama = String(row[2] || "").trim();
@@ -1193,7 +1216,7 @@
             });
             const totalStaff = validStaffMaster.length;
             
-            const submittedNames = new Set(submitHistory.map(row => cleanStr(row[1])));
+            const submittedNames = new Set(getMonthlySubmitsForReport().map(row => cleanStr(row[1])));
             const sudahCount = validStaffMaster.filter(row => submittedNames.has(cleanStr(row[2]))).length;
             const belumCount = Math.max(0, totalStaff - sudahCount);
             const persenProgress = totalStaff > 0 ? Math.round((sudahCount / totalStaff) * 100) : 0;
@@ -1319,7 +1342,7 @@
         function generateAllStoresWaReminder() {
             const textarea = document.getElementById('waMessageText');
             const selectedTrainer = cleanStr(document.getElementById('filterTrainerRekap').value);
-            const submittedNames = new Set(submitHistory.map(row => cleanStr(row[1])));
+            const submittedNames = new Set(getMonthlySubmitsForReport().map(row => cleanStr(row[1])));
 
             let trainerLabel = selectedTrainer ? ` (Trainer: ${document.getElementById('filterTrainerRekap').options[document.getElementById('filterTrainerRekap').selectedIndex].text})` : " Nasional";
             let msg = `📢 *REKAP REMINDER SALES COACH ACTIVITY${trainerLabel}* 📢\n\nBerikut ringkasan status submit per toko:\n`;
