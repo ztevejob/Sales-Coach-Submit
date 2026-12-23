@@ -5,20 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Sales Coach Monthly Task Activity</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
     <style>
         :root {
-            --gold-primary: #d4af37;
-            --gold-light: #f3e5ab;
-            --gold-dark: #aa8020;
-            --gold-gradient: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #99731b 100%);
-            --bg-gradient: linear-gradient(160deg, #09090b 0%, #14110e 50%, #0c0a09 100%);
-            --card-bg: rgba(24, 22, 20, 0.92);
-            --card-elevated: #221f1c;
+            --gold-primary: #eab308;
+            --gold-bright: #fde047;
+            --gold-light: #fef08a;
+            --gold-dark: #a16207;
+            --gold-gradient: linear-gradient(135deg, #fef9c3 0%, #facc15 28%, #d4af37 58%, #92670d 100%);
+            --blue-deep: #071324;
+            --blue-mid: #0e294b;
+            --blue-classic: #133b6b;
+            --bg-gradient: radial-gradient(circle at 18% 12%, #1a4b8c 0%, #0d2a52 38%, #071830 74%, #030b18 100%);
+            --card-bg: linear-gradient(155deg, rgba(16, 42, 79, 0.92) 0%, rgba(8, 22, 44, 0.95) 100%);
+            --card-elevated: #102749;
             --text-main: #f8fafc;
-            --text-muted: #a1a1aa;
-            --border-gold: rgba(212, 175, 55, 0.25);
+            --text-muted: #9fb3c8;
+            --border-gold: rgba(250, 204, 21, 0.35);
+            --border-gold-shine: rgba(250, 204, 21, 0.42);
             --success-green: #10b981;
             --pending-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --info-blue: #38bdf8;
         }
 
         body {
@@ -32,14 +41,82 @@
             padding-bottom: 75px;
             min-height: 100vh;
         }
-        
+
+        /* Splash Screen Loading Bar Natural */
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at top, #143663 0%, #08162b 62%, #040b16 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        #splashScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .splash-card {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(9, 22, 43, 0.85);
+            border: 1px solid var(--border-gold-shine);
+            border-radius: 18px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 28px rgba(250, 204, 21, 0.14);
+        }
+        .splash-title {
+            margin: 0 0 6px 0;
+            font-size: 19px;
+            font-weight: 800;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .splash-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+        .splash-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(250, 204, 21, 0.25);
+            overflow: hidden;
+            position: relative;
+        }
+        .splash-fill {
+            width: 12%;
+            height: 100%;
+            border-radius: 999px;
+            background: var(--gold-gradient);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.7);
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .splash-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
         .navbar {
-            background: rgba(15, 14, 13, 0.9);
+            background: rgba(7, 19, 38, 0.92);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             padding: 12px 18px;
-            border-bottom: 1px solid var(--border-gold);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid var(--border-gold-shine);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -58,7 +135,7 @@
         }
         .nav-links { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
         .nav-btn {
-            background: rgba(255, 255, 255, 0.04); 
+            background: rgba(255, 255, 255, 0.05); 
             border: 1px solid transparent; 
             padding: 6px 12px; 
             cursor: pointer;
@@ -73,15 +150,15 @@
             gap: 5px;
         }
         .nav-btn:hover {
-            border-color: var(--border-gold);
+            border-color: var(--border-gold-shine);
             color: var(--gold-light);
-            background: rgba(212, 175, 55, 0.1);
+            background: rgba(250, 204, 21, 0.12);
         }
         .nav-btn.active { 
             background: var(--gold-gradient); 
-            color: #09090b; 
-            font-weight: 700;
-            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+            color: #061224; 
+            font-weight: 800;
+            box-shadow: 0 2px 14px rgba(250, 204, 21, 0.38);
         }
 
         /* Mobile Floating Dock Navigation */
@@ -91,37 +168,39 @@
             bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(20, 18, 16, 0.92);
+            background: rgba(8, 22, 43, 0.95);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border: 1px solid var(--border-gold);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-            padding: 6px 10px;
+            border: 1px solid var(--border-gold-shine);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+            padding: 6px 8px;
             border-radius: 24px;
             z-index: 1000;
-            gap: 6px;
+            gap: 4px;
             align-items: center;
+            max-width: 96vw;
+            overflow-x: auto;
         }
         .dock-btn {
-            background: none; border: none; padding: 8px 12px; cursor: pointer;
-            font-weight: 600; color: var(--text-muted); border-radius: 18px; font-size: 11px;
+            background: none; border: none; padding: 7px 10px; cursor: pointer;
+            font-weight: 600; color: var(--text-muted); border-radius: 16px; font-size: 10.5px;
             display: flex; flex-direction: column; align-items: center; gap: 2px; transition: all 0.2s;
-            text-decoration: none;
+            text-decoration: none; white-space: nowrap;
         }
         .dock-btn.active { 
             background: var(--gold-gradient); 
-            color: #09090b; 
-            font-weight: 700;
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35); 
+            color: #061224; 
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4); 
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 820px) {
             .navbar .nav-links { display: none; }
             .mobile-dock { display: flex; }
             body { padding-bottom: 88px; }
         }
 
-        .container { max-width: 1200px; margin: 18px auto; padding: 0 12px; }
+        .container { max-width: 1260px; margin: 18px auto; padding: 0 12px; }
         .section { display: none; }
         .section.active { display: block; }
 
@@ -136,20 +215,20 @@
             background: var(--card-bg); 
             padding: 18px; 
             border-radius: 14px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-            border: 1px solid var(--border-gold);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-gold-shine);
             margin-bottom: 16px;
         }
 
         .profile-table-container {
-            border: 1px solid var(--border-gold);
+            border: 1px solid var(--border-gold-shine);
             border-radius: 12px;
             overflow: hidden;
             background: var(--card-bg);
         }
         .profile-header {
             background: var(--gold-gradient);
-            color: #09090b;
+            color: #061224;
             padding: 12px 16px;
             font-weight: 800;
             font-size: 14px;
@@ -173,7 +252,7 @@
         .profile-table th {
             width: 38%;
             color: var(--gold-light);
-            background-color: rgba(212, 175, 55, 0.05);
+            background-color: rgba(250, 204, 21, 0.07);
             font-weight: 600;
         }
         .profile-table td {
@@ -191,14 +270,19 @@
             font-weight: 700;
         }
         .status-badge.belum { 
-            background-color: rgba(245, 158, 11, 0.15); 
+            background-color: rgba(245, 158, 11, 0.16); 
             color: #fbbf24; 
             border: 1px solid rgba(245, 158, 11, 0.35);
         }
         .status-badge.sudah { 
-            background-color: rgba(16, 185, 129, 0.15); 
+            background-color: rgba(16, 185, 129, 0.16); 
             color: #34d399; 
             border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+        .status-badge.danger {
+            background-color: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
         }
 
         .proof-thumbnail {
@@ -209,32 +293,32 @@
 
         .search-input-container { position: relative; width: 100%; }
         .search-input-container input {
-            width: 100%; padding: 9px 12px; border: 1px solid var(--border-gold);
+            width: 100%; padding: 9px 12px; border: 1px solid var(--border-gold-shine);
             border-radius: 8px; font-size: 13.5px; box-sizing: border-box; outline: none; 
-            background: #121110; color: var(--text-main);
+            background: #081529; color: var(--text-main);
         }
         .search-input-container input:focus {
-            border-color: var(--gold-primary); 
-            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+            border-color: var(--gold-bright); 
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22);
         }
 
         .autocomplete-items {
-            position: absolute; border: 1px solid var(--border-gold); z-index: 999;
+            position: absolute; border: 1px solid var(--border-gold-shine); z-index: 999;
             top: 100%; left: 0; right: 0; max-height: 190px; overflow-y: auto;
-            background: #1c1917; border-radius: 0 0 8px 8px; box-shadow: 0 12px 24px rgba(0,0,0,0.6);
+            background: #0d2342; border-radius: 0 0 8px 8px; box-shadow: 0 12px 24px rgba(0,0,0,0.65);
         }
         .autocomplete-items div {
             padding: 9px 12px; cursor: pointer; border-bottom: 1px solid rgba(255, 255, 255, 0.06); 
             font-size: 12.5px; color: var(--text-main);
         }
-        .autocomplete-items div:hover { background-color: rgba(212, 175, 55, 0.15); }
+        .autocomplete-items div:hover { background-color: rgba(250, 204, 21, 0.16); }
 
         .form-group { margin-bottom: 14px; }
         label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: var(--gold-light); }
-        input[type="file"], input[type="date"], select, textarea {
-            width: 100%; padding: 9px 10px; border: 1px solid var(--border-gold);
+        input[type="file"], input[type="date"], input[type="text"], select, textarea {
+            width: 100%; padding: 9px 10px; border: 1px solid var(--border-gold-shine);
             border-radius: 8px; box-sizing: border-box; font-size: 13px; 
-            background: #121110; color: var(--text-main); outline: none;
+            background: #081529; color: var(--text-main); outline: none;
         }
         input[type="date"]::-webkit-calendar-picker-indicator {
             filter: invert(1) sepia(1) saturate(3) hue-rotate(10deg);
@@ -242,110 +326,415 @@
         }
         #preview-img {
             max-width: 100%; max-height: 150px; display: none; margin-top: 8px;
-            border-radius: 8px; border: 1px solid var(--border-gold);
+            border-radius: 8px; border: 1px solid var(--border-gold-shine);
         }
         .btn-submit {
-            background: var(--gold-gradient); color: #09090b; border: none; padding: 12px 18px;
-            width: 100%; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700;
-            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3); transition: all 0.2s;
+            background: var(--gold-gradient); color: #061224; border: none; padding: 12px 18px;
+            width: 100%; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 800;
+            box-shadow: 0 4px 16px rgba(250, 204, 21, 0.35); transition: all 0.2s;
         }
         .btn-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
         .btn-action-gold {
-            background: var(--gold-gradient); color: #09090b; border: none; 
-            padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700;
-            transition: all 0.2s;
+            background: var(--gold-gradient); color: #061224; border: none; 
+            padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 800;
+            transition: all 0.2s; white-space: nowrap;
         }
         .btn-action-gold:hover { filter: brightness(1.1); }
+        .btn-action-outline {
+            background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+            padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .btn-action-outline:hover { background: rgba(239, 68, 68, 0.28); }
 
-        #loading { display: none; text-align: center; color: var(--gold-primary); margin-top: 8px; font-weight: 600; font-size: 13px; }
+        #loading { display: none; text-align: center; color: var(--gold-bright); margin-top: 8px; font-weight: 600; font-size: 13px; }
 
         .data-table {
             width: 100%; border-collapse: collapse; font-size: 12.5px;
         }
         .data-table th, .data-table td {
-            padding: 10px 12px; border: 1px solid rgba(212, 175, 55, 0.14); text-align: left;
+            padding: 10px 12px; border: 1px solid rgba(250, 204, 21, 0.16); text-align: left;
         }
         .data-table th { 
-            background: linear-gradient(180deg, rgba(212, 175, 55, 0.16) 0%, rgba(212, 175, 55, 0.06) 100%); 
+            background: linear-gradient(180deg, rgba(250, 204, 21, 0.2) 0%, rgba(19, 59, 107, 0.45) 100%); 
             color: var(--gold-light); 
             font-weight: 700; 
         }
+
+        .sortable-th {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            white-space: nowrap;
+        }
+        .sortable-th:hover {
+            background: linear-gradient(180deg, rgba(250, 204, 21, 0.34) 0%, rgba(19, 59, 107, 0.65) 100%);
+        }
+        .sort-icon {
+            display: inline-block;
+            margin-left: 5px;
+            font-size: 10px;
+            color: var(--gold-bright);
+            opacity: 0.75;
+        }
+
         .data-table tr:hover td {
-            background-color: rgba(255, 255, 255, 0.02);
+            background-color: rgba(250, 204, 21, 0.04);
         }
 
         .summary-cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
             gap: 12px;
             margin-bottom: 16px;
         }
         .stat-card {
-            background: linear-gradient(145deg, #1c1917, #141210); 
+            background: linear-gradient(145deg, #102a4e, #09182e); 
             padding: 16px; 
             border-radius: 12px; 
-            border: 1px solid var(--border-gold);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); 
+            border: 1px solid var(--border-gold-shine);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); 
             text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
         }
-        .stat-card h4 { margin: 0 0 6px 0; font-size: 12px; color: var(--text-muted); font-weight: 600; }
-        .stat-card .val { font-size: 22px; font-weight: 800; color: var(--gold-primary); }
+        .stat-card h4 { margin: 0 0 2px 0; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .stat-card .val { font-size: 22px; font-weight: 800; color: var(--gold-bright); }
+        .stat-card .sub { font-size: 11px; color: var(--text-muted); }
+
+        .filter-bar-prod {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 10px;
+            background: rgba(7, 19, 38, 0.72);
+            border: 1px solid rgba(250, 204, 21, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+        .filter-bar-prod label {
+            font-size: 11px;
+            margin-bottom: 4px;
+            color: var(--gold-light);
+        }
+
+        .charts-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .chart-card {
+            background: rgba(7, 19, 38, 0.76);
+            border: 1px solid var(--border-gold-shine);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .chart-card h4 {
+            margin: 0 0 12px 0;
+            color: var(--gold-light);
+            font-size: 13.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .chart-box {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
 
         .modal {
             display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.85); backdrop-filter: blur(6px);
+            background-color: rgba(3, 10, 22, 0.88); backdrop-filter: blur(6px);
             justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;
         }
         .modal-box {
-            background: #181614; 
-            border: 1px solid var(--border-gold);
+            background: #0c203d; 
+            border: 1px solid var(--border-gold-shine);
             color: var(--text-main);
             padding: 20px; 
             border-radius: 14px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.7);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.75);
             position: relative;
         }
         .modal img { max-width: 90%; max-height: 85vh; border-radius: 10px; border: 1px solid var(--gold-primary); }
         .modal-close { position: absolute; top: 14px; right: 18px; color: var(--gold-light); font-size: 28px; font-weight: bold; cursor: pointer; }
 
-        /* Animasi Glow lembut khusus untuk 100% Hijau */
         .progress-100-glow {
             box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
         }
 
+        .growth-pos { color: #34d399; font-weight: 700; }
+        .growth-neg { color: #f87171; font-weight: 700; }
+        .growth-zero { color: #9fb3c8; font-weight: 600; }
+
         @media (max-width: 1024px) {
             .dashboard-grid { grid-template-columns: 1fr; }
+            .charts-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* Professional Footer */
+        .app-footer {
+            max-width: 1260px;
+            margin: 28px auto 18px auto;
+            padding: 16px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(250, 204, 21, 0.22);
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 0.3px;
+        }
+        .app-footer .footer-credit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 18px;
+            background: rgba(7, 19, 38, 0.65);
+            border: 1px solid rgba(250, 204, 21, 0.2);
+            border-radius: 999px;
+        }
+        .app-footer strong {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+        .app-footer .footer-sep {
+            color: rgba(250, 204, 21, 0.45);
+        }
+        @media (max-width: 820px) {
+            .app-footer {
+                margin-bottom: 84px;
+            }
+        }
+
+        /* Glossy / Shiny Buttons Enhancement */
+        button, .nav-btn, .dock-btn, .btn-submit, .btn-action-gold, .btn-action-outline {
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        button::after, .btn-submit::after, .btn-action-gold::after, .btn-action-outline::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.38) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+        button:hover::after, .btn-submit:hover::after, .btn-action-gold:hover::after, .btn-action-outline:hover::after {
+            left: 130%;
+        }
+        button:hover, .btn-submit:hover, .btn-action-gold:hover, .btn-action-outline:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 6px 18px rgba(250, 204, 21, 0.28);
+        }
+        .splash-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 14px auto;
+            border-radius: 18px;
+            background: var(--gold-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            box-shadow: 0 8px 24px rgba(250, 204, 21, 0.38), inset 0 2px 2px rgba(255,255,255,0.65);
+        }
+        .btn-enter-splash {
+            margin-top: 18px;
+            display: none;
+            width: 100%;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            background: var(--gold-gradient);
+            color: #061224;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+        }
+
+        @keyframes splashFloat {
+            0%, 100% { transform: translateY(0px) scale(1) rotate(0deg); }
+            50% { transform: translateY(-7px) scale(1.06) rotate(-3deg); }
+        }
+        @keyframes splashPulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55), 0 8px 24px rgba(250, 204, 21, 0.38); }
+            70% { box-shadow: 0 0 0 14px rgba(250, 204, 21, 0), 0 8px 28px rgba(250, 204, 21, 0.45); }
+            100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0), 0 8px 24px rgba(250, 204, 21, 0.38); }
+        }
+        .splash-icon {
+            animation: splashFloat 2.6s ease-in-out infinite, splashPulseRing 2.2s ease-out infinite;
+        }
+        .splash-icon-strip {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .splash-mini-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(250, 204, 21, 0.12);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            animation: splashFloat 2.8s ease-in-out infinite;
+        }
+        .splash-mini-icon:nth-child(2) { animation-delay: 0.25s; }
+        .splash-mini-icon:nth-child(3) { animation-delay: 0.5s; }
+        .splash-mini-icon:nth-child(4) { animation-delay: 0.75s; }
+        .splash-mini-icon:nth-child(5) { animation-delay: 1s; }
+        .net-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+        }
+        .net-status-pill.offline {
+            border-color: rgba(248, 113, 113, 0.45);
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+        }
+        .summary-filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            background: rgba(7, 19, 38, 0.72);
+            border: 1px solid rgba(250, 204, 21, 0.25);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        /* Slide Show Presentation Modal */
+        #slideShowModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: radial-gradient(circle at top, #133663 0%, #061224 70%, #020812 100%);
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 24px 32px;
+            box-sizing: border-box;
+        }
+        #slideShowModal.active {
+            display: flex;
+        }
+        .slide-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+            background: rgba(9, 22, 43, 0.78);
+            border: 1px solid var(--border-gold-shine);
+            border-radius: 18px;
+            padding: 32px 36px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+        .slide-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1100px;
+            width: 100%;
+            margin: 16px auto 0 auto;
+            gap: 12px;
         }
     </style>
 </head>
 <body>
 
+    <!-- SPLASH SCREEN LOADING BAR NATURAL -->
+    <div id="splashScreen">
+        <div class="splash-card">
+            <div class="splash-icon">📊</div>
+            <div class="splash-icon-strip" aria-hidden="true">
+                <span class="splash-mini-icon">🏅</span>
+                <span class="splash-mini-icon">🚀</span>
+                <span class="splash-mini-icon">📈</span>
+                <span class="splash-mini-icon">✅</span>
+                <span class="splash-mini-icon">🌐</span>
+            </div>
+            <h3 class="splash-title">Sales Coach Monthly Task Activity</h3>
+            <div class="splash-sub">Mengambil &amp; menyinkronkan data Master, Submit, dan Productivity...</div>
+            <div id="splashNetInfo" style="display:none; margin-bottom:12px; font-size:11.5px; color:#34d399; font-weight:600;">🌐 Memeriksa jaringan...</div>
+            <div class="splash-track">
+                <div class="splash-fill" id="splashFill"></div>
+            </div>
+            <div class="splash-meta">
+                <span id="splashLabel">Memulai koneksi...</span>
+                <span id="splashPercent">8%</span>
+            </div>
+            <button type="button" id="btnEnterSplash" class="btn-enter-splash" onclick="enterDashboard()">🚀 Masuk ke Dashboard</button>
+        </div>
+    </div>
+
     <div class="navbar">
         <h2>✨ Sales Coach Monthly Task Activity</h2>
         <div class="nav-links">
-            <button class="nav-btn active" onclick="switchTab('dashboard')">Submit</button>
-            <button class="nav-btn" onclick="switchTab('rekapToko')">📋 Rekap</button>
-            <button class="nav-btn" onclick="switchTab('summaryTab')">📊 Summary</button>
+            <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Submit</button>
+            <button class="nav-btn" data-tab="rekapToko" onclick="switchTab('rekapToko', this)">📋 Rekap</button>
+            <button class="nav-btn" data-tab="summaryTab" onclick="switchTab('summaryTab', this)">📊 Summary</button>
+            <button class="nav-btn" data-tab="productivityTab" onclick="switchTab('productivityTab', this)">🚀 Productivity</button>
+            <button class="nav-btn" data-tab="galleryTab" onclick="switchTab('galleryTab', this)">🖼️ Galeri</button>
             <button class="nav-btn" onclick="loadDataFromSheets()" title="Refresh Data">🔄 Refresh</button>
-            <span id="syncStatus" style="font-size: 11px; color: var(--success-green); font-weight: 600; padding: 0 4px;" title="Status Sinkronisasi">🟢 Connected</span>
-            <a href="https://docs.google.com/spreadsheets/d/1WhYyHN8gu6QFtoeGVzDpgGQfuv3B74Bc894oFCwrJ_8/edit?usp=sharing" target="_blank" class="nav-btn" style="background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3);">🔗 Request Nonaktifkan Akun</a>
+            <span id="networkStatusBadge" class="net-status-pill" title="Status Jaringan">🌐 Online</span>
+            <a href="https://docs.google.com/spreadsheets/d/1WhYyHN8gu6QFtoeGVzDpgGQfuv3B74Bc894oFCwrJ_8/edit?usp=sharing" target="_blank" class="nav-btn" style="background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);">🔗 Request Nonaktifkan Akun</a>
             <button class="nav-btn" onclick="promptAdminPin()" title="Admin Settings">⚙️ Admin</button>
         </div>
     </div>
 
     <!-- Mobile Floating Dock -->
     <div class="mobile-dock">
-        <button class="dock-btn active" onclick="switchTab('dashboard')">
+        <button class="dock-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">
             <span>📤</span>
             <span>Submit</span>
         </button>
-        <button class="dock-btn" onclick="switchTab('rekapToko')">
+        <button class="dock-btn" data-tab="rekapToko" onclick="switchTab('rekapToko', this)">
             <span>📋</span>
             <span>Rekap</span>
         </button>
-        <button class="dock-btn" onclick="switchTab('summaryTab')">
+        <button class="dock-btn" data-tab="summaryTab" onclick="switchTab('summaryTab', this)">
             <span>📊</span>
             <span>Summary</span>
+        </button>
+        <button class="dock-btn" data-tab="productivityTab" onclick="switchTab('productivityTab', this)">
+            <span>🚀</span>
+            <span>Productiv.</span>
+        </button>
+        <button class="dock-btn" data-tab="galleryTab" onclick="switchTab('galleryTab', this)">
+            <span>🖼️</span>
+            <span>Galeri</span>
         </button>
         <button class="dock-btn" onclick="loadDataFromSheets()">
             <span>🔄</span>
@@ -368,7 +757,7 @@
                     <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 15px;">
                         <div class="profile-table-container">
                             <div class="profile-header">
-                                <span>👤 EMPLOYEE PROFILE</span>
+                                <span>👤 Employee Profile</span>
                             </div>
                             <table class="profile-table">
                                 <tr>
@@ -432,7 +821,7 @@
                 <!-- KOLOM KANAN: Menu Submit -->
                 <div>
                     <div class="card">
-                        <h3 style="margin-top: 0; font-size: 15px; color: var(--gold-primary); border-bottom: 1px solid var(--border-gold); padding-bottom: 8px;">📤 Menu Submit</h3>
+                        <h3 style="margin-top: 0; font-size: 15px; color: var(--gold-bright); border-bottom: 1px solid var(--border-gold-shine); padding-bottom: 8px;">📤 Formulir Pengumpulan</h3>
                         <form id="uploadForm">
                             <input type="hidden" id="store" name="store">
                             <input type="hidden" id="nama" name="nama">
@@ -443,7 +832,7 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="foto">Upload Screenshot (Maks 2 MB):</label>
+                                <label for="foto">Upload Screenshot (Otomatis resize 720p):</label>
                                 <input type="file" id="foto" accept="image/*" onchange="tampilkanPreview(event)" required>
                                 <img id="preview-img" src="" alt="Pratinjau Foto">
                             </div>
@@ -451,12 +840,12 @@
                             <button type="submit" class="btn-submit" id="btnKirim">Submit</button>
                             
                             <!-- Informasi Status Dateline -->
-                            <div style="margin-top: 12px; padding: 11px; background: rgba(212, 175, 55, 0.08); border: 1px solid var(--border-gold); border-radius: 8px; font-size: 11.5px; color: var(--gold-light); line-height: 1.45;">
-                                ⚠️ <strong style="color: var(--gold-primary);">Informasi Dateline & Ketentuan:</strong><br>
+                            <div style="margin-top: 12px; padding: 11px; background: rgba(250, 204, 21, 0.08); border: 1px solid var(--border-gold-shine); border-radius: 8px; font-size: 11.5px; color: var(--gold-light); line-height: 1.45;">
+                                ⚠️ <strong style="color: var(--gold-bright);">Informasi Dateline &amp; Ketentuan:</strong><br>
                                 • Dateline pengisian tanggal 5, <em>autolock</em> aktif mulai <strong>tanggal 6</strong>.<br>
                                 • Lock akan terbuka otomatis di awal bulan berikutnya.<br>
                                 • Keterlambatan submit dikenakan sanksi <strong>Surat Pernyataan</strong>.<br><br>
-                                📋 <strong style="color: var(--gold-primary);">Alur Pembuatan Akun Sales Coach:</strong><br>
+                                📋 <strong style="color: var(--gold-bright);">Alur Pembuatan Akun Sales Coach:</strong><br>
                                 1. Staff tersebut sudah mengikuti Training New Staff 12 Hari.<br>
                                 2. Buatkan email digimap@gmail.<br>
                                 3. Link pendaftaran dapat koordinasi dengan Store Trainer, bagi yang tidak memiliki Store Trainer berkoordinasi dengan SPV.<br>
@@ -476,7 +865,7 @@
         <div id="rekapToko" class="section">
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-                    <h3 style="margin: 0; font-size: 15px; color: var(--gold-primary);">📋 Rekap Toko Nasional (106 Toko)</h3>
+                    <h3 style="margin: 0; font-size: 15px; color: var(--gold-bright);">📋 Rekapitulasi Toko Nasional (106 Toko)</h3>
                     
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <select id="filterBulanRekap" onchange="muatRekapNasional()" style="width: 115px; padding: 6px; font-size: 12.5px;">
@@ -503,8 +892,8 @@
                             <option value="">-- Semua Toko --</option>
                         </select>
 
-                        <button type="button" onclick="exportRekapCsv()" style="background: var(--success-green); color: #09090b; font-weight: 700; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;" title="Export Rekap ke CSV">📥 Export CSV</button>
-                        <button type="button" onclick="resetFilterRekap()" style="background: #3f3f46; color: #f8fafc; border: 1px solid #52525b; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;">Reset Filter</button>
+                        <button type="button" onclick="exportRekapCsv()" style="background: var(--success-green); color: #061224; font-weight: 700; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;" title="Export Rekap ke CSV">📥 Export CSV</button>
+                        <button type="button" onclick="resetFilterRekap()" style="background: #1e3a5f; color: #f8fafc; border: 1px solid rgba(250,204,21,0.3); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;">Reset Filter</button>
                     </div>
                 </div>
 
@@ -528,7 +917,7 @@
         <!-- MENU 3: SUMMARY & DONUT CHART -->
         <div id="summaryTab" class="section">
             <div class="card">
-                <h3 style="margin-top: 0; font-size: 16px; color: var(--gold-primary); margin-bottom: 15px;">📊 Executive Summary</h3>
+                <h3 style="margin-top: 0; font-size: 16px; color: var(--gold-bright); margin-bottom: 15px;">📊 Ringkasan Eksekutif</h3>
 
                 <div class="summary-cards-grid">
                     <div class="stat-card">
@@ -549,20 +938,303 @@
                     </div>
                 </div>
 
+                <!-- PEOPLE PROGRAM LEVEL SUMMARY (LATEST MONTH) -->
+                <div class="card" style="margin-top: 15px; background: rgba(7, 19, 38, 0.72);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                        <h4 style="margin: 0; color: var(--gold-light); font-size: 14px;">🏅 Ringkasan People Program Level (<span id="pplLatestMonthLabel">-</span>)</h4>
+                        <span style="font-size: 11.5px; color: var(--text-muted);">Growth dihitung dari bulan sebelumnya</span>
+                    </div>
+                    <div class="summary-filter-bar">
+                        <div>
+                            <label for="filterMonthSummary">Selected Month</label>
+                            <select id="filterMonthSummary" onchange="renderPeopleProgramLevelSummary()">
+                                <option value="">-- Bulan Terbaru (Auto) --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterPplSummary">People Program Level</label>
+                            <select id="filterPplSummary" onchange="renderPeopleProgramLevelSummary()">
+                                <option value="">-- Semua Level --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterTaskSummary">Task</label>
+                            <select id="filterTaskSummary" onchange="renderPeopleProgramLevelSummary()">
+                                <option value="">-- Semua Task --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="summary-cards-grid" style="margin-bottom: 14px;">
+                        <div class="stat-card">
+                            <h4>Apple Champion</h4>
+                            <div class="val" id="pplCountChampion">0</div>
+                            <div class="sub" id="pplGrowthChampion">Growth: -</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Apple Champion Candidate</h4>
+                            <div class="val" style="color: #38bdf8;" id="pplCountCandidate">0</div>
+                            <div class="sub" id="pplGrowthCandidate">Growth: -</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Apple Champion Plus</h4>
+                            <div class="val" style="color: #34d399;" id="pplCountPlus">0</div>
+                            <div class="sub" id="pplGrowthPlus">Growth: -</div>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Member</h4>
+                            <div class="val" style="color: #fde047;" id="pplCountMember">0</div>
+                            <div class="sub" id="pplGrowthMember">Growth: -</div>
+                        </div>
+                    </div>
+
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="tabelPplGrowthMonthly">
+                            <thead>
+                                <tr>
+                                    <th>Selected Month</th>
+                                    <th>Apple Champion (Growth)</th>
+                                    <th>Apple Champion Candidate (Growth)</th>
+                                    <th>Apple Champion Plus (Growth)</th>
+                                    <th>Member (Growth)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-muted);">Memuat data People Program Level...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- POWER GAUGE MASING-MASING AREA MANAGER (AM) -->
-                <div class="card" style="margin-top: 15px; background: rgba(15, 14, 13, 0.7);">
-                    <h4 style="margin-top: 0; color: var(--gold-light); font-size: 14px; margin-bottom: 12px;">🎯 Power Gauge per Area Manager (AM)</h4>
+                <div class="card" style="margin-top: 15px; background: rgba(7, 19, 38, 0.72);">
+                    <h4 style="margin-top: 0; color: var(--gold-light); font-size: 14px; margin-bottom: 12px;">🎯 Capaian per Area Manager (AM)</h4>
                     <div id="amGaugeContainer" style="display: flex; flex-direction: column; gap: 10px;">
                         <!-- Render via JavaScript -->
                     </div>
                 </div>
 
-                <div class="card" style="margin-bottom: 0; text-align: center; background: rgba(15, 14, 13, 0.7);">
-                    <h4 style="margin-top: 0; color: var(--gold-light); font-size: 14px;">Grafik Status Submit Nasional</h4>
-                    <div style="max-width: 280px; margin: 0 auto; position: relative;">
+                <div class="card" style="margin-bottom: 0; text-align: center; background: rgba(7, 19, 38, 0.72);">
+                    <h4 style="margin-top: 0; color: var(--gold-light); font-size: 14px;">Distribusi Status Pengumpulan Nasional</h4>
+                    <div style="max-width: 290px; margin: 0 auto; position: relative;">
                         <canvas id="statusDonutChart"></canvas>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- MENU 4: PRODUCTIVITY -->
+        <div id="productivityTab" class="section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--gold-bright);">🚀 Ringkasan &amp; Analitik Produktivitas</h3>
+                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Sumber data: Sheet <strong>Productivity</strong> (Monthly Accounts, Growth, Task Completion, Removed, Activity &amp; Quiz)</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <button type="button" onclick="resetProductivityFilters()" style="background: #1e3a5f; color: #f8fafc; border: 1px solid rgba(250,204,21,0.35); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;">Reset Filter</button>
+                        <button type="button" onclick="exportProductivityCsv()" style="background: var(--success-green); color: #061224; font-weight: 700; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">📥 Export CSV</button>
+                    </div>
+                </div>
+
+                <!-- FILTER BAR PRODUCTIVITY -->
+                <div class="filter-bar-prod">
+                    <div>
+                        <label for="filterMonthProd">Selected Month</label>
+                        <select id="filterMonthProd" onchange="renderProductivityDashboard()">
+                            <option value="">-- Semua Bulan (Latest) --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filterStoreProd">Store</label>
+                        <input type="text" id="filterStoreProd" list="storeProdDatalist" oninput="renderProductivityDashboard()" placeholder="Ketik nama store...">
+                        <datalist id="storeProdDatalist"></datalist>
+                    </div>
+                    <div>
+                        <label for="filterPplProd">People Program Level</label>
+                        <select id="filterPplProd" onchange="renderProductivityDashboard()">
+                            <option value="">-- Semua Level --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filterTaskProd">Task</label>
+                        <select id="filterTaskProd" onchange="renderProductivityDashboard()">
+                            <option value="">-- Semua Task --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filterActivityProd">Activity over last 4 weeks</label>
+                        <select id="filterActivityProd" onchange="renderProductivityDashboard()">
+                            <option value="">-- Semua Activity --</option>
+                            <option value="under75">Under 75% (&lt; 75%)</option>
+                            <option value="gte75">75% ke atas (&ge; 75%)</option>
+                            <option value="nodata">Kosong / No Data</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filterQuizProd">QUIZ Pass Status Detail</label>
+                        <select id="filterQuizProd" onchange="renderProductivityDashboard()">
+                            <option value="">-- Semua Quiz Status --</option>
+                            <option value="passed">Passed</option>
+                            <option value="didNotAttempt">Did Not Attempt</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- KPI CARDS -->
+                <div class="summary-cards-grid">
+                    <div class="stat-card">
+                        <h4>Akun Bulan Terbaru</h4>
+                        <div class="val" id="prodKpiLatestAccounts">0</div>
+                        <div class="sub" id="prodKpiLatestMonth">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Growth Bulan Terakhir</h4>
+                        <div class="val" id="prodKpiGrowth">0</div>
+                        <div class="sub" id="prodKpiGrowthSub">vs bulan sebelumnya</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>100% Complete Task</h4>
+                        <div class="val" style="color: #34d399;" id="prodKpiComplete">0</div>
+                        <div class="sub" id="prodKpiCompleteSub">0% dari total akun</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Akun Diremove</h4>
+                        <div class="val" style="color: #f87171;" id="prodKpiRemoved">0</div>
+                        <div class="sub">Tidak ada di bulan terbaru</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Activity &lt; 75% (4 Wks)</h4>
+                        <div class="val" style="color: #fbbf24;" id="prodKpiUnder75">0</div>
+                        <div class="sub" id="prodKpiUnder75Sub">Bulan terbaru</div>
+                        <button type="button" class="btn-action-gold" style="margin-top: 6px; align-self: center;" onclick="openUnder75Modal()">Lihat Nama</button>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Quiz Passed Rate</h4>
+                        <div class="val" style="color: #38bdf8;" id="prodKpiQuizPass">0%</div>
+                        <div class="sub" id="prodKpiQuizPassSub">Passed / total akun</div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW 1 -->
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <h4>📈 Tren Jumlah Akun &amp; Pertumbuhan Bulanan</h4>
+                        <div class="chart-box">
+                            <canvas id="prodAccountGrowthChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h4>✅ Penyelesaian Task: 100% Complete vs Belum Complete</h4>
+                        <div class="chart-box">
+                            <canvas id="prodTaskCompleteChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW 2 -->
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <h4>⚡ Aktivitas 4 Minggu Terakhir (&lt; 75% vs &ge; 75%)</h4>
+                        <div class="chart-box">
+                            <canvas id="prodActivityChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h4>📝 Detail Status Kelulusan Kuis (% per Bulan)</h4>
+                        <div class="chart-box">
+                            <canvas id="prodQuizChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHARTS ROW 3: PEOPLE PROGRAM LEVEL HORIZONTAL BAR -->
+                <div class="charts-grid-2" style="grid-template-columns: 1fr;">
+                    <div class="chart-card">
+                        <h4>📊 Distribusi People Program Level — <span id="prodPplBarMonth">-</span></h4>
+                        <div class="chart-box" style="height: 240px;">
+                            <canvas id="prodPplBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MONTHLY SUMMARY TABLE -->
+                <div class="card" style="background: rgba(7, 19, 38, 0.72); margin-bottom: 16px;">
+                    <h4 style="margin: 0 0 12px 0; color: var(--gold-light); font-size: 14px;">📋 Tabel Rekapitulasi Produktivitas (Task)</h4>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="tabelProdMonthly">
+                            <thead>
+                                <tr>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('task')">Task <span class="sort-icon" id="sort-prodMonthly-task">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('total')">Total Akun <span class="sort-icon" id="sort-prodMonthly-total">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('growth')">Growth <span class="sort-icon" id="sort-prodMonthly-growth">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('completeCount')">100% Complete <span class="sort-icon" id="sort-prodMonthly-completeCount">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('incompleteCount')">Belum Complete <span class="sort-icon" id="sort-prodMonthly-incompleteCount">⇅</span></th>
+                                    <th>Aksi</th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('under75Count')">Activity &lt; 75% <span class="sort-icon" id="sort-prodMonthly-under75Count">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('pctPassed')">Quiz Passed <span class="sort-icon" id="sort-prodMonthly-pctPassed">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('pctDna')">Did Not Attempt <span class="sort-icon" id="sort-prodMonthly-pctDna">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortProdMonthlyTable('pctFailed')">Failed <span class="sort-icon" id="sort-prodMonthly-pctFailed">⇅</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="10" style="text-align: center; color: var(--text-muted);">Memuat data productivity...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REMOVED ACCOUNTS SECTION -->
+                <div class="card" style="background: rgba(7, 19, 38, 0.72); margin-bottom: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                        <h4 style="margin: 0; color: #fca5a5; font-size: 14px;">🗑️ Daftar Akun Dinonaktifkan (<span id="removedCountBadge">0</span> orang)</h4>
+                        <span style="font-size: 11.5px; color: var(--text-muted);">Akun yang pernah muncul di bulan sebelumnya namun sudah tidak ada di bulan terbaru (<span id="removedCompareMonth">-</span>)</span>
+                    </div>
+                    <div style="overflow-x: auto; max-height: 300px; overflow-y: auto;">
+                        <table class="data-table" id="tabelProdRemoved">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th class="sortable-th" onclick="sortGenericTable('tabelProdRemoved', 1)">Nama <span class="sort-icon">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortGenericTable('tabelProdRemoved', 2)">SEED Email <span class="sort-icon">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortGenericTable('tabelProdRemoved', 3)">Store Terakhir <span class="sort-icon">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortGenericTable('tabelProdRemoved', 4)">Bulan Terakhir Aktif <span class="sort-icon">⇅</span></th>
+                                    <th class="sortable-th" onclick="sortGenericTable('tabelProdRemoved', 5)">Status Terakhir <span class="sort-icon">⇅</span></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted);">Tidak ada data akun diremove.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENU 5: GALERI BUKTI SCREENSHOT -->
+        <div id="galleryTab" class="section">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <h3 style="margin: 0; font-size: 16px; color: var(--gold-bright);">🖼️ Galeri Screenshot Submit</h3>
+                        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Klik gambar untuk memperbesar • Filter berdasarkan toko atau nama karyawan</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <input type="text" id="filterGalleryStore" list="galleryStoreDatalist" oninput="renderGalleryTab()" placeholder="Cari / filter toko..." style="width: 240px; padding: 7px 10px; font-size: 12.5px;">
+                        <datalist id="galleryStoreDatalist"></datalist>
+                        <input type="text" id="filterGalleryName" oninput="renderGalleryTab()" placeholder="Cari nama karyawan..." style="width: 190px; padding: 7px 10px; font-size: 12.5px;">
+                        <button type="button" onclick="resetGalleryFilters()" style="background: #1e3a5f; color: #f8fafc; border: 1px solid rgba(250,204,21,0.35); padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px;">Reset</button>
+                    </div>
+                </div>
+                <div id="galleryCountInfo" style="font-size: 12px; color: var(--gold-light); margin-bottom: 12px; font-weight: 600;">Memuat galeri...</div>
+                <div id="galleryGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;"></div>
             </div>
         </div>
 
@@ -576,7 +1248,7 @@
     <div id="staffDetailModal" class="modal" onclick="closeStaffModal(event)">
         <div class="modal-box" style="max-width: 600px; width: 92%; max-height: 85vh; overflow-y: auto;" onclick="event.stopPropagation()">
             <span class="modal-close" onclick="closeStaffModal()">&times;</span>
-            <h3 id="staffModalTitle" style="margin-top: 0; color: var(--gold-primary); font-size: 16px;">👥 Rincian Staff Toko</h3>
+            <h3 id="staffModalTitle" style="margin-top: 0; color: var(--gold-bright); font-size: 16px;">👥 Rincian Staf Toko</h3>
             <div style="overflow-x: auto; margin-top: 12px;">
                 <table class="data-table" id="tabelDetailStaffToko">
                     <tr>
@@ -594,7 +1266,7 @@
     <div id="amStoreDetailModal" class="modal" onclick="closeAmStoreModal(event)">
         <div class="modal-box" style="max-width: 650px; width: 92%; max-height: 85vh; overflow-y: auto;" onclick="event.stopPropagation()">
             <span class="modal-close" onclick="closeAmStoreModal()">&times;</span>
-            <h3 id="amStoreModalTitle" style="margin-top: 0; color: var(--gold-primary); font-size: 16px;">🏬 Rincian Toko & Staff - AM</h3>
+            <h3 id="amStoreModalTitle" style="margin-top: 0; color: var(--gold-bright); font-size: 16px;">🏬 Rincian Toko &amp; Staf per Area Manager</h3>
             <div style="overflow-x: auto; margin-top: 12px;">
                 <table class="data-table" id="tabelDetailAmStore">
                     <tr>
@@ -608,14 +1280,67 @@
         </div>
     </div>
 
+    <!-- Modal Belum Complete Task (Productivity) -->
+    <div id="prodIncompleteModal" class="modal" onclick="closeProdIncompleteModal(event)">
+        <div class="modal-box" style="max-width: 860px; width: 94%; max-height: 86vh; overflow-y: auto;" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeProdIncompleteModal()">&times;</span>
+            <h3 id="prodIncompleteModalTitle" style="margin-top: 0; color: var(--gold-bright); font-size: 16px;">⚠️ Daftar Belum Menyelesaikan 100% Task</h3>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                <input type="text" id="searchIncompleteProd" oninput="filterIncompleteModalRows()" placeholder="Cari nama, email, atau store..." style="max-width: 280px;">
+                <button type="button" onclick="exportIncompleteCsv()" style="background: var(--success-green); color: #061224; font-weight: 700; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px;">📥 Export CSV</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table" id="tabelProdIncomplete">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 1)">Nama <span class="sort-icon">⇅</span></th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 2)">Store <span class="sort-icon">⇅</span></th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 3)">SEED Email <span class="sort-icon">⇅</span></th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 4)">Task <span class="sort-icon">⇅</span></th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 5)">Status <span class="sort-icon">⇅</span></th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 6)">Activity 4 Wks <span class="sort-icon">⇅</span></th>
+                            <th class="sortable-th" onclick="sortGenericTable('tabelProdIncomplete', 7)">Quiz Status <span class="sort-icon">⇅</span></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Activity Under 75% -->
+    <div id="prodUnder75Modal" class="modal" onclick="if(event.target===this)closeUnder75Modal()">
+        <div class="modal-box" style="max-width: 820px; width: 94%; max-height: 86vh; overflow-y: auto;" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeUnder75Modal()">&times;</span>
+            <h3 id="prodUnder75ModalTitle" style="margin-top: 0; color: var(--gold-bright); font-size: 16px;">⚡ Daftar Activity &lt; 75% (4 Wks)</h3>
+            <div style="overflow-x: auto; margin-top: 10px;">
+                <table class="data-table" id="tabelProdUnder75">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama</th>
+                            <th>Store</th>
+                            <th>SEED Email</th>
+                            <th>Level</th>
+                            <th>Activity 4 Wks</th>
+                            <th>Quiz Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Admin Modal -->
     <div id="adminModal" class="modal" onclick="closeAdminModal(event)">
         <div class="modal-box" style="max-width: 520px; width: 92%; max-height: 90vh; overflow-y: auto;" onclick="event.stopPropagation()">
             <span class="modal-close" onclick="closeAdminModal()">&times;</span>
-            <h3 style="margin-top: 0; color: var(--gold-primary); font-size: 16px;">⚙️ Admin & WhatsApp Reminder</h3>
+            <h3 style="margin-top: 0; color: var(--gold-bright); font-size: 16px;">⚙️ Pengaturan Admin &amp; Pengingat WhatsApp</h3>
             
-            <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid var(--border-gold); margin-bottom: 15px;">
-                <h4 style="margin: 0 0 8px 0; font-size: 13.5px; color: var(--gold-light);">🔒 Kunci Tanggal & Tanggal Berikutnya (Autolock Aktif tgl 6)</h4>
+            <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px solid var(--border-gold-shine); margin-bottom: 15px;">
+                <h4 style="margin: 0 0 8px 0; font-size: 13.5px; color: var(--gold-light);">🔒 Kunci Tanggal &amp; Tanggal Berikutnya (Autolock Aktif tgl 6)</h4>
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px;">* Buka kunci via admin akan otomatis aktif selama 30 menit, setelah itu sistem akan mengunci kembali.</div>
                 <div class="form-group" style="margin-bottom: 8px;">
                     <input type="date" id="lockDateInput">
@@ -625,27 +1350,144 @@
             </div>
 
             <div style="background: rgba(16, 185, 129, 0.08); padding: 12px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3); margin-bottom: 10px;">
-                <h4 style="margin: 0 0 8px 0; font-size: 13.5px; color: #34d399;">📱 WhatsApp Reminder All Toko</h4>
+                <h4 style="margin: 0 0 8px 0; font-size: 13.5px; color: #34d399;">📱 Pengingat WhatsApp Seluruh Toko</h4>
                 <div class="form-group" style="margin-bottom: 8px;">
                     <label for="waMessageText" style="color: #a7f3d0;">Format Pesan WhatsApp Rekap Nasional (Mengikuti Filter Trainer di Rekap):</label>
                     <textarea id="waMessageText" rows="6" readonly></textarea>
                 </div>
-                <button type="button" class="btn-submit" onclick="copyWaReminder()" style="background: #10b981; color: #09090b; padding: 10px; font-size: 13px;">📋 Salin Pesan WhatsApp</button>
+                <button type="button" class="btn-submit" onclick="copyWaReminder()" style="background: #10b981; color: #061224; padding: 10px; font-size: 13px;">📋 Salin Pesan WhatsApp</button>
+            </div>
+
+            <div style="background: rgba(56, 189, 248, 0.08); padding: 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35); margin-top: 12px;">
+                <h4 style="margin: 0 0 8px 0; font-size: 13.5px; color: #38bdf8;">🎬 Presentasi &amp; Export PPTX</h4>
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;">Jalankan Slide Show langsung dari dashboard atau unduh ringkasan eksekutif dalam format PowerPoint (.pptx).</div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" class="btn-submit" onclick="startSlideShow()" style="flex: 1; min-width: 140px; padding: 10px; font-size: 13px; background: linear-gradient(135deg, #38bdf8, #0284c7); color: #041020;">▶️ Mulai Slide Show</button>
+                    <button type="button" class="btn-submit" onclick="exportToPptx()" style="flex: 1; min-width: 140px; padding: 10px; font-size: 13px;">📊 Export PPTX</button>
+                </div>
             </div>
         </div>
     </div>
 
+    <!-- Slide Show Modal -->
+    <div id="slideShowModal">
+        <div style="display:flex; justify-content:space-between; align-items:center; max-width:1100px; width:100%; margin:0 auto 12px auto;">
+            <span style="color:var(--gold-light); font-weight:800; font-size:15px;">✨ Sales Coach Presentation Mode</span>
+            <button type="button" class="btn-action-outline" onclick="closeSlideShow()" style="font-size:13px; padding:6px 14px;">✖ Tutup</button>
+        </div>
+        <div class="slide-stage" id="slideStage"></div>
+        <div class="slide-controls">
+            <button type="button" class="btn-action-gold" onclick="prevSlide()" style="padding:10px 18px; font-size:13px;">◀ Sebelumnya</button>
+            <span id="slideCounter" style="color:var(--gold-light); font-weight:700; font-size:13px;">1 / 1</span>
+            <button type="button" class="btn-action-gold" onclick="nextSlide()" style="padding:10px 18px; font-size:13px;">Berikutnya ▶</button>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-credit">
+            <span>© 2026</span>
+            <span>Concept &amp; Curation by <strong>Novi Riyanto</strong></span>
+            <span class="footer-sep">|</span>
+            <span>✨ Developed in collaboration with <strong>Gemini AI</strong></span>
+        </div>
+    </footer>
+
     <script>
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwiozDQ3IOoV8dIKKvannjadxq45Jwylqipp6OWxECtWKUjsiIlJd2FfJgULFf1hsYAsw/exec";
+        if (window.ChartDataLabels) {
+            Chart.register(ChartDataLabels);
+        }
+
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwNl32rBLOAiVNiCrFWrL_qf4kmHNtRH-bnbtllGq9zHdGaumrFNOsl_Lrghpc77KyoDw/exec";
         let masterData = [];
         let submitHistory = [];
+        let productivityData = [];
         let donutChartInstance = null;
+
+        // Chart instances for Productivity
+        let prodAccountGrowthChart = null;
+        let prodTaskCompleteChart = null;
+        let prodActivityChart = null;
+        let prodQuizChart = null;
+        let prodPplBarChart = null;
+
+        // Cached computed productivity stats for modal/export
+        let currentProdMonthlyStats = [];
+        let currentProdIncompleteMonth = "";
+        let currentProdIncompleteList = [];
+        let prodMonthlySortState = { key: null, dir: 'asc' };
+        let genericTableSortState = {};
+        let splashTimer = null;
 
         const allStoresList = [
             "M118 Digimap Pondok Indah Mall 3", "M119 Digimap Centrepoint Mall Medan", "M120 Digimap Sun Plaza Medan", "M121 Digimap Tunjungan Plaza 3 Surabaya", "M122 Digimap Galaxy Mall Surabaya", "M123 Digimap Mall Bali Galeria", "M124 Digimap Pacific Place", "M125 Digimap Supermall Karawaci", "M126 Digimap Ciputra World Surabaya", "M127 Digimap Lotte Shopping Avenue", "M128 Digimap Emporium Mall Pluit", "M129 Digimap Mall Puri Indah", "M130 Digimap Sunset Road Bali", "M131 Digimap Grand Indonesia", "M132 Digimap Plaza Senayan", "M133 Digimap Trans Studio Mall Bandung", "M134 Digimap Beachwalk Bali", "M201 Digimap Trans Studio Mall Cibubur", "M203 Digimap AEON Mall BSD", "M205 Digimap Paskal 23 Bandung", "M206 Digimap Pakuwon Mall Surabaya", "M212 Digimap Sunter Mall", "M214 Digimap AEON Mall Sentul", "M215 Digimap Mall Taman Anggrek", "M216 Digimap Tentrem Mall Semarang", "M217 Digimap Blok M Plaza", "M218 Digimap Plaza Balikpapan", "M219 Digimap Basko Padang", "M21B Digimap Ruko Pemuda Blora", "M21D Digimap Jig Laksana Mall", "M21F Digimap Ujung Berung Town Square", "M220 Digimap Malioboro Mall", "M221 Digimap A Yani Pontianak", "M222 Digimap Palembang Indah Mall", "M223 Digimap Roxy Square Jember", "M224 Digimap WTC Jambi", "M225 Digimap Citimall Dumai", "M226 Digimap Ambon City Center", "M227 Digimap AEON Tanjung Barat", "M228 Digimap Citimall Cianjur 2", "M229 Digimap Trans Icon Surabaya", "M230 Digimap The Park Kendari", "M231 Digimap Gress Mall Gresik", "M232 Digimap Pakuwon Mall Solo", "M233 Digimap Unimas District Sidoarjo", "M234 Digimap Citra Grand Cibubur", "M235 Digimap Lippo Plaza Kramat Jati", "M236 Digimap Palu Grand Mall", "M237 Digimap Solo Square", "M238 Digimap Pondok Indah Mall 2", "M239 Digimap Icon Mall Bali", "M240 Digimap Pacific Mall Tegal", "M241 Digimap Revo Mall", "M243 Digimap Aeon Mall Delta Mas", "M244 Digimap Java Mall Semarang", "M245 Digimap Living World Kota Wisata", "M246 Digimap Malang Town Square", "M247 Digimap Lippo Plaza Jambi", "M248 Digimap Suncity Mall Sidoarjo", "M249 Digimap Lippo Plaza Palangkaraya", "M250 Digimap Lippo Plaza Batu", "M251 Digimap The Kings Shopping Centre", "M252 Digimap Binjai Mall", "M253 Digimap Plaza Surabaya", "M254 Digimap Basko city Mall", "M255 Digimap Antasari Place", "M256 Digimap Lippo Plaza Lubuklinggau", "M257 Digimap City Plaza Jatinegara", "M258 Digimap Lippo Plaza Manado", "M259 Digimap Jatinangor Town Square", "M260 Digimap Kudus Extention Mall", "M261 Digimap PIK Elang Laut", "M262 Digimap Suzuya Merdeka Square Siantar", "M263 Digimap Citimall Sampit", "M264 Digimap Plaza Semanggi", "M265 Digimap Merr Street", "M266 Digimap HIVE Harapan Indah", "M267 Digimap Mall Cijantung", "M268 Digimap Diana Mall Timika", "M269 Digimap Tenth Avenue", "M270 Digimap Citimall Lahat", "M271 Digimap Mall Indramayu", "M272 Digimap Kota Baru Parahyangan", "M273 Digimap Metro Lampung", "M274 Digimap Street Ciputat Raya", "M275 Digimap Citimall Baturaja", "M276 Digimap Shila At Sawangan", "M277 Digimap Citimall Tuban", "M278 Digimap A.S.S Brebes", "M279 Digimap Ciumbuleuit", "M281 Digimap Ngaliyan Street", "M282 Digimap Citimall Pangkalan bun", "M283 Digimap Basuki Rahmat Tulungagung", "M284 Digimap BSD Loka", "M285 Digimap Blitar Square", "M286 Digimap Citimall Prabumulih", "M287 Digimap Grand Tarakan", "M288 Digimap Mojopahit Street Mojokerto", "M289 Digimap Maleo Town Square", "M290 Digimap Mandau City Mall", "M292 Digimap Graha Raya", "M293 Digimap Jend Sudirman Salatiga", "M294 Digimap Bojonegoro Street", "M295 Digimap Juanda Tasikmalaya", "M296 Digimap Grand Mall Lampung", "M297 Digimap Ponorogo City Center"
         ];
 
-        // Fungsi Helper Warna Progress Bar Dinamis (100% Hijau, sisanya gradasi warna-warni)
+        // Splash Screen Helper
+
+        function updateNetworkBadge(isOnline, note) {
+            const badge = document.getElementById('networkStatusBadge');
+            const splashNet = document.getElementById('splashNetInfo');
+            if (badge) {
+                badge.textContent = isOnline ? (note || '🌐 Online') : '📡 Offline';
+                badge.classList.toggle('offline', !isOnline);
+            }
+            if (splashNet) {
+                splashNet.textContent = isOnline ? (note || '🌐 Jaringan Online — siap sinkronisasi') : '📡 Jaringan Offline — periksa koneksi internet';
+                splashNet.style.color = isOnline ? '#34d399' : '#f87171';
+            }
+        }
+
+        function checkNetworkReachability() {
+            updateNetworkBadge(navigator.onLine, navigator.onLine ? '🌐 Online' : '📡 Offline');
+        }
+
+        function initNetworkMonitor() {
+            checkNetworkReachability();
+            window.addEventListener('online', () => {
+                updateNetworkBadge(true, '🌐 Online');
+                loadDataFromSheets(false);
+            });
+            window.addEventListener('offline', () => {
+                updateNetworkBadge(false, '📡 Offline');
+            });
+            setInterval(checkNetworkReachability, 30000);
+        }
+
+        function setSplashProgress(pct, label) {
+            const fill = document.getElementById('splashFill');
+            const pctEl = document.getElementById('splashPercent');
+            const lblEl = document.getElementById('splashLabel');
+            if (fill) fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+            if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+            if (lblEl && label) lblEl.textContent = label;
+        }
+
+        function startNaturalSplash() {
+            let current = 8;
+            setSplashProgress(current, 'Menghubungkan ke server Google Sheets...');
+            if (splashTimer) clearInterval(splashTimer);
+            splashTimer = setInterval(() => {
+                if (current < 88) {
+                    const inc = current < 35 ? (3 + Math.random() * 5) : (current < 68 ? (1.5 + Math.random() * 3.5) : (0.5 + Math.random() * 1.5));
+                    current = Math.min(88, current + inc);
+                    const msg = current < 35 ? 'Mengambil data Master Karyawan...' : (current < 68 ? 'Memuat riwayat Submit...' : 'Menghitung analitik Productivity...');
+                    setSplashProgress(current, msg);
+                }
+            }, 320);
+        }
+
+        function finishNaturalSplash(labelText) {
+            if (splashTimer) { clearInterval(splashTimer); splashTimer = null; }
+            setSplashProgress(100, labelText || 'Data siap digunakan!');
+            const btn = document.getElementById('btnEnterSplash');
+            if (btn) btn.style.display = 'block';
+        }
+
+        function enterDashboard() {
+            const el = document.getElementById('splashScreen');
+            if (el) el.classList.add('hidden');
+        }
+
         function getDynamicGaugeStyle(percent) {
             if (percent === 100) {
                 return {
@@ -680,7 +1522,7 @@
             } else {
                 return {
                     bg: 'transparent',
-                    textColor: '#a1a1aa',
+                    textColor: '#9fb3c8',
                     extraClass: ''
                 };
             }
@@ -697,8 +1539,10 @@
             }
 
             checkAdminUnlockTimer();
+            initNetworkMonitor();
             populateStoreDropdowns();
-            loadDataFromSheets();
+            startNaturalSplash();
+            loadDataFromSheets(true);
         };
 
         function checkAdminUnlockTimer() {
@@ -711,10 +1555,59 @@
             }
         }
 
-        function loadDataFromSheets() {
+        function normalizeProductivityRecords(res) {
+            if (Array.isArray(res.productivityRecords) && res.productivityRecords.length > 0) {
+                return res.productivityRecords.map(r => ({
+                    program: String(r.program || "").trim(),
+                    country: String(r.country || "").trim(),
+                    selectedMonth: String(r.selectedMonth || "").trim(),
+                    hqId: String(r.hqId || "").trim(),
+                    hqName: String(r.hqName || "").trim(),
+                    appleId: String(r.appleId || "").trim(),
+                    currentStoreName: String(r.currentStoreName || "").trim(),
+                    firstName: String(r.firstName || "").trim(),
+                    lastName: String(r.lastName || "").trim(),
+                    fullName: String(r.fullName || ((r.firstName || "") + " " + (r.lastName || ""))).trim(),
+                    seedEmail: String(r.seedEmail || "").trim(),
+                    dsid: String(r.dsid || "").trim(),
+                    peopleProgramLevel: String(r.peopleProgramLevel || "").trim(),
+                    subLevelName: String(r.subLevelName || "").trim(),
+                    status: String(r.status || "").trim(),
+                    task: String(r.task || "").trim(),
+                    dateJoinCurrentLevel: String(r.dateJoinCurrentLevel || "").trim(),
+                    lastActivityDate: String(r.lastActivityDate || "").trim(),
+                    activityLast4Weeks: r.activityLast4Weeks,
+                    quizPassStatusDetail: String(r.quizPassStatusDetail || "").trim()
+                }));
+            }
+            const rawArr = Array.isArray(res.productivity) ? res.productivity : [];
+            return rawArr.map(row => ({
+                program: String(row[0] || "").trim(),
+                country: String(row[1] || "").trim(),
+                selectedMonth: String(row[2] || "").trim(),
+                hqId: String(row[3] || "").trim(),
+                hqName: String(row[4] || "").trim(),
+                appleId: String(row[5] || "").trim(),
+                currentStoreName: String(row[6] || "").trim(),
+                firstName: String(row[7] || "").trim(),
+                lastName: String(row[8] || "").trim(),
+                fullName: ((String(row[7] || "").trim()) + " " + (String(row[8] || "").trim())).trim(),
+                seedEmail: String(row[9] || "").trim(),
+                dsid: String(row[10] || "").trim(),
+                peopleProgramLevel: String(row[11] || "").trim(),
+                subLevelName: String(row[12] || "").trim(),
+                status: String(row[13] || "").trim(),
+                task: String(row[14] || "").trim(),
+                dateJoinCurrentLevel: String(row[15] || "").trim(),
+                lastActivityDate: String(row[16] || "").trim(),
+                activityLast4Weeks: row[17],
+                quizPassStatusDetail: String(row[18] || "").trim()
+            }));
+        }
+
+        function loadDataFromSheets(isInitialSplash) {
             const syncStatus = document.getElementById('syncStatus');
-            syncStatus.textContent = "🔄 Syncing...";
-            syncStatus.style.color = "#fbbf24";
+            if (syncStatus) { syncStatus.textContent = "🔄 Syncing..."; syncStatus.style.color = "#fbbf24"; }
 
             fetch(WEB_APP_URL)
                 .then(res => res.json())
@@ -722,34 +1615,37 @@
                     if(res.status === "success") {
                         masterData = res.data || [];
                         submitHistory = res.submits || res.subdata || res.history || res.submitData || res.sub || [];
+                        productivityData = normalizeProductivityRecords(res);
                         
                         populateTrainerDropdown();
+                        populateProductivityFilterDropdowns();
                         muatRekapNasional();
                         updateSummaryDashboard();
+                        renderProductivityDashboard();
                         
                         const currentNameInput = document.getElementById('searchNama').value.trim();
                         if (currentNameInput) {
                             cekStatusSubmit(currentNameInput);
                         }
 
-                        syncStatus.textContent = "🟢 Connected";
-                        syncStatus.style.color = "#34d399";
+                        if (syncStatus) { syncStatus.textContent = "Connected"; syncStatus.style.color = "#34d399"; }
+                        if (isInitialSplash) finishNaturalSplash('Data siap digunakan');
                     } else {
-                        syncStatus.textContent = "🔴 Error Sync";
-                        syncStatus.style.color = "#f87171";
+                        if (syncStatus) { syncStatus.textContent = "Error Sync"; syncStatus.style.color = "#f87171"; }
+                        if (isInitialSplash) finishNaturalSplash('Gagal sinkronisasi, mode offline');
                     }
                 })
                 .catch(err => {
                     console.error("Gagal memuat data:", err);
-                    syncStatus.textContent = "🔴 Offline";
-                    syncStatus.style.color = "#f87171";
+                    if (syncStatus) { syncStatus.textContent = "Offline"; syncStatus.style.color = "#f87171"; }
+                    if (isInitialSplash) finishNaturalSplash('Koneksi terputus');
                 });
         }
 
         function populateStoreDropdowns() {
             const storeSelectRekap = document.getElementById('filterNamaTokoRekap');
             let optionsHtml = '<option value="">-- Semua Toko --</option>';
-            allStoresList.forEach(store => {
+            [...allStoresList].sort((a, b) => a.localeCompare(b, 'id')).forEach(store => {
                 optionsHtml += `<option value="${store}">${store}</option>`;
             });
             storeSelectRekap.innerHTML = optionsHtml;
@@ -767,36 +1663,157 @@
             });
 
             let optionsHtml = '<option value="">-- Trainer --</option>';
-            Array.from(trainers).sort().forEach(t => {
+            Array.from(trainers).sort((a, b) => a.localeCompare(b, 'id')).forEach(t => {
                 optionsHtml += `<option value="${t}">${t}</option>`;
             });
             trainerSelect.innerHTML = optionsHtml;
         }
 
-        function switchTab(tabId) {
+        function populateProductivityFilterDropdowns() {
+            const storeSelect = document.getElementById('filterStoreProd');
+            const pplSelect = document.getElementById('filterPplProd');
+            const taskSelect = document.getElementById('filterTaskProd');
+
+            const stores = new Set();
+            const levels = new Set();
+            const tasks = new Set();
+
+            productivityData.forEach(r => {
+                if (r.currentStoreName) stores.add(r.currentStoreName);
+                if (r.peopleProgramLevel) levels.add(r.peopleProgramLevel);
+                if (r.task) tasks.add(r.task);
+            });
+
+            const storeDatalist = document.getElementById('storeProdDatalist');
+            if (storeDatalist) {
+                let dlHtml = '';
+                Array.from(stores).sort((a, b) => a.localeCompare(b, 'id')).forEach(v => dlHtml += `<option value="${escapeHtml(v)}"></option>`);
+                storeDatalist.innerHTML = dlHtml;
+            }
+            const pplSummary = document.getElementById('filterPplSummary');
+            if (pplSummary) {
+                const prevP = pplSummary.value;
+                let pHtml = '<option value="">-- Semua Level --</option>';
+                Array.from(levels).sort((a, b) => a.localeCompare(b, 'id')).forEach(v => pHtml += `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
+                pplSummary.innerHTML = pHtml;
+                if (prevP && levels.has(prevP)) pplSummary.value = prevP;
+            }
+            const taskSummary = document.getElementById('filterTaskSummary');
+            if (taskSummary) {
+                const prevT = taskSummary.value;
+                let tHtml = '<option value="">-- Semua Task --</option>';
+                Array.from(tasks).sort((a, b) => a.localeCompare(b, 'id')).forEach(v => tHtml += `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
+                taskSummary.innerHTML = tHtml;
+                if (prevT && tasks.has(prevT)) taskSummary.value = prevT;
+            }
+
+            if (pplSelect) {
+                const prev = pplSelect.value;
+                let html = '<option value="">-- Semua Level --</option>';
+                Array.from(levels).sort((a, b) => a.localeCompare(b, 'id')).forEach(v => html += `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
+                pplSelect.innerHTML = html;
+                if (prev && levels.has(prev)) pplSelect.value = prev;
+            }
+
+            if (taskSelect) {
+                const prev = taskSelect.value;
+                let html = '<option value="">-- Semua Task --</option>';
+                Array.from(tasks).sort((a, b) => a.localeCompare(b, 'id')).forEach(v => html += `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`);
+                taskSelect.innerHTML = html;
+                if (prev && tasks.has(prev)) taskSelect.value = prev;
+            }
+
+            const monthSelect = document.getElementById('filterMonthProd');
+            if (monthSelect) {
+                const prevM = monthSelect.value;
+                const monthsSet = new Set(productivityData.map(r => r.selectedMonth).filter(Boolean));
+                const sortedM = Array.from(monthsSet).sort((a, b) => {
+                    const ka = parseMonthSortKey(a);
+                    const kb = parseMonthSortKey(b);
+                    return ka !== kb ? ka - kb : a.localeCompare(b);
+                });
+                let mHtml = '<option value="">-- Bulan Terbaru (Auto) --</option>';
+                sortedM.forEach(m => {
+                    mHtml += `<option value="${escapeHtml(m)}">${escapeHtml(formatSelectedMonthLabel(m))}</option>`;
+                });
+                monthSelect.innerHTML = mHtml;
+                if (prevM && monthsSet.has(prevM)) monthSelect.value = prevM;
+                const monthSummary = document.getElementById('filterMonthSummary');
+                if (monthSummary) {
+                    const prevMS = monthSummary.value;
+                    monthSummary.innerHTML = mHtml;
+                    if (prevMS && monthsSet.has(prevMS)) monthSummary.value = prevMS;
+                }
+            }
+        }
+
+        function resetProductivityFilters() {
+            ['filterMonthProd', 'filterStoreProd', 'filterPplProd', 'filterTaskProd', 'filterActivityProd', 'filterQuizProd'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            renderProductivityDashboard();
+        }
+
+        function switchTab(tabId, btnEl) {
             document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.dock-btn').forEach(btn => btn.classList.remove('active'));
             
             document.getElementById(tabId).classList.add('active');
-            
-            if (event && event.currentTarget) {
-                event.currentTarget.classList.add('active');
-            }
+            document.querySelectorAll(`[data-tab="${tabId}"]`).forEach(el => el.classList.add('active'));
 
             if (tabId === 'rekapToko') {
                 muatRekapNasional();
             } else if (tabId === 'summaryTab') {
                 updateSummaryDashboard();
+            } else if (tabId === 'productivityTab') {
+                renderProductivityDashboard();
+            } else if (tabId === 'galleryTab') {
+                renderGalleryTab();
             }
         }
 
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function normalizeImageUrl(url) {
+            let u = String(url || "").trim();
+            if (!u) return "";
+            if (u.startsWith("data:image/")) return u;
+
+            // Convert Google Drive share/view/open links into direct thumbnail/view URL
+            let m = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (m && m[1]) {
+                return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`;
+            }
+            m = u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (u.includes("drive.google.com") && m && m[1]) {
+                return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800`;
+            }
+            return u;
+        }
+
         function extractImageUrl(cellValue) {
-            let val = String(cellValue || "").trim();
+            if (!cellValue) return "";
+            if (typeof cellValue === "object") {
+                return normalizeImageUrl(cellValue.url || cellValue.href || cellValue.src || "");
+            }
+            let val = String(cellValue).trim();
             if (!val) return "";
-            if (val.startsWith("http://") || val.startsWith("https://")) return val;
-            let match = val.match(/"([^"]+)"/);
-            return (match && match[1]) ? match[1] : "";
+            if (val.startsWith("data:image/") || val.startsWith("http://") || val.startsWith("https://")) {
+                return normalizeImageUrl(val);
+            }
+            let match = val.match(/https?:\/\/[^\s"')]+/i);
+            if (match && match[0]) return normalizeImageUrl(match[0]);
+            match = val.match(/"([^"]+)"/);
+            return (match && match[1]) ? normalizeImageUrl(match[1]) : "";
         }
 
         function cleanStr(str) {
@@ -813,6 +1830,890 @@
             return getYearMonth(selectedDate) || getYearMonth(new Date().toISOString().split('T')[0]);
         }
 
+        // ==============================
+        // PRODUCTIVITY & PPL HELPER
+        // ==============================
+        const MONTH_MAP = {
+            jan: 1, january: 1, januari: 1,
+            feb: 2, february: 2, februari: 2,
+            mar: 3, march: 3, maret: 3,
+            apr: 4, april: 4,
+            may: 5, mei: 5,
+            jun: 6, june: 6, juni: 6,
+            jul: 7, july: 7, juli: 7,
+            aug: 8, august: 8, agustus: 8,
+            sep: 9, sept: 9, september: 9,
+            oct: 10, october: 10, oktober: 10,
+            nov: 11, november: 11,
+            dec: 12, december: 12, desember: 12
+        };
+
+        function formatSelectedMonthLabel(monthStr) {
+            const raw = String(monthStr || "").trim();
+            if (!raw) return "-";
+            const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            if (isoMatch) {
+                const d = new Date(raw);
+                if (!isNaN(d.getTime())) {
+                    // Data di sheet asalnya tanggal 1 UTC yang tergeser ke T17:00:00.000Z (WIB/GMT+7)
+                    const shifted = new Date(d.getTime() + 7 * 3600 * 1000);
+                    const mIdx = shifted.getUTCMonth();
+                    const yr = shifted.getUTCFullYear();
+                    return `${monthNames[mIdx]} ${yr}`;
+                }
+            }
+            const ymMatch = raw.match(/^(\d{4})[-/](\d{1,2})$/);
+            if (ymMatch) {
+                const mIdx = Math.max(0, Math.min(11, parseInt(ymMatch[2], 10) - 1));
+                return `${monthNames[mIdx]} ${ymMatch[1]}`;
+            }
+            return raw;
+        }
+
+        function parseMonthSortKey(monthStr) {
+            const raw = String(monthStr || "").trim();
+            if (!raw) return 999999;
+
+            let m = raw.match(/^(\d{4})[-\/](\d{1,2})/);
+            if (m) return parseInt(m[1], 10) * 100 + parseInt(m[2], 10);
+
+            m = raw.match(/^(\d{1,2})[-\/](\d{4})$/);
+            if (m) return parseInt(m[2], 10) * 100 + parseInt(m[1], 10);
+
+            const lower = raw.toLowerCase();
+            for (const [k, num] of Object.entries(MONTH_MAP)) {
+                const regex = new RegExp(`\\b${k}\\b`);
+                if (regex.test(lower)) {
+                    const yMatch = lower.match(/\b(20\d{2})\b/);
+                    if (yMatch) return parseInt(yMatch[1], 10) * 100 + num;
+                    const y2Match = lower.match(/[-\s'](\d{2})\b/);
+                    if (y2Match) return (2000 + parseInt(y2Match[1], 10)) * 100 + num;
+                    return 202600 + num;
+                }
+            }
+
+            const d = new Date(raw);
+            if (!isNaN(d.getTime())) {
+                return d.getFullYear() * 100 + (d.getMonth() + 1);
+            }
+            return 999999;
+        }
+
+        function getAccountKey(rec) {
+            const nameKey = cleanStr(rec.fullName);
+            if (nameKey) return nameKey;
+            const emailKey = cleanStr(rec.seedEmail);
+            if (emailKey) return emailKey;
+            return cleanStr(rec.appleId || rec.dsid || "");
+        }
+
+        function parseActivityPercent(val) {
+            if (val === null || val === undefined || val === "") return null;
+            if (typeof val === "number") {
+                if (val >= 0 && val <= 1) return Math.round(val * 1000) / 10;
+                return Math.round(val * 10) / 10;
+            }
+            const str = String(val).trim().replace(/,/g, '.');
+            if (!str) return null;
+            const hasPct = str.includes('%');
+            const m = str.match(/-?\d+(\.\d+)?/);
+            if (!m) return null;
+            let num = parseFloat(m[0]);
+            if (!hasPct && num > 0 && num <= 1) num = num * 100;
+            return Math.round(num * 10) / 10;
+        }
+
+        function isTaskComplete(rec) {
+            const taskVal = String(rec.task || "").trim().toLowerCase();
+            const statusVal = String(rec.status || "").trim().toLowerCase();
+            const combined = `${taskVal} ${statusVal}`;
+
+            if (taskVal === "100%" || taskVal === "100" || taskVal === "1") return true;
+            const numMatch = taskVal.match(/(\d+(?:\.\d+)?)\s*%/);
+            if (numMatch && parseFloat(numMatch[1]) >= 100) return true;
+            if (taskVal.includes("complete") && !taskVal.includes("incomplete") && !taskVal.includes("not complete")) return true;
+            if (statusVal.includes("complete") && !statusVal.includes("incomplete") && !statusVal.includes("not complete")) return true;
+            if (statusVal === "completed" || statusVal === "done" || taskVal === "done") return true;
+            if (combined.includes("100%")) return true;
+            return false;
+        }
+
+        function classifyQuizStatus(val) {
+            const s = String(val || "").trim().toLowerCase();
+            if (!s || s.includes("did not attempt") || s.includes("not attempt") || s.includes("no attempt") || s === "-" || s === "n/a") {
+                return "didNotAttempt";
+            }
+            if (s.includes("pass")) return "passed";
+            if (s.includes("fail")) return "failed";
+            return "didNotAttempt";
+        }
+
+        function classifyPplLevel(val) {
+            const s = cleanStr(val);
+            if (s.includes("plus") || s.includes("+")) return "plus";
+            if (s.includes("candidate")) return "candidate";
+            if (s.includes("champion")) return "champion";
+            if (s.includes("member")) return "member";
+            return "other";
+        }
+
+        function formatGrowthText(val, isFirst) {
+            if (isFirst) return '<span class="growth-zero">(Base)</span>';
+            if (val > 0) return `<span class="growth-pos">(+${val})</span>`;
+            if (val < 0) return `<span class="growth-neg">(${val})</span>`;
+            return '<span class="growth-zero">(0)</span>';
+        }
+
+        function renderPeopleProgramLevelSummary() {
+            const tbody = document.querySelector('#tabelPplGrowthMonthly tbody');
+            const latestLabel = document.getElementById('pplLatestMonthLabel');
+
+            const selPpl = cleanStr(document.getElementById('filterPplSummary')?.value || "");
+            const selTask = cleanStr(document.getElementById('filterTaskSummary')?.value || "");
+            const valid = productivityData.filter(r => {
+                if (!r.selectedMonth) return false;
+                if (selPpl && cleanStr(r.peopleProgramLevel) !== selPpl) return false;
+                if (selTask && cleanStr(r.task) !== selTask) return false;
+                return true;
+            });
+            if (valid.length === 0) {
+                if (latestLabel) latestLabel.textContent = "-";
+                if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Belum ada data People Program Level sesuai filter.</td></tr>`;
+                return;
+            }
+
+            const monthGroups = new Map();
+            valid.forEach(rec => {
+                if (!monthGroups.has(rec.selectedMonth)) monthGroups.set(rec.selectedMonth, new Map());
+                const key = getAccountKey(rec);
+                if (key) monthGroups.get(rec.selectedMonth).set(key, rec);
+            });
+
+            const sortedMonths = Array.from(monthGroups.keys()).sort((a, b) => {
+                const ka = parseMonthSortKey(a);
+                const kb = parseMonthSortKey(b);
+                return ka !== kb ? ka - kb : a.localeCompare(b);
+            });
+
+            const rows = [];
+            let prev = null;
+
+            sortedMonths.forEach((m, idx) => {
+                const recs = Array.from(monthGroups.get(m).values());
+                const counts = { champion: 0, candidate: 0, plus: 0, member: 0 };
+                recs.forEach(r => {
+                    const cat = classifyPplLevel(r.peopleProgramLevel);
+                    if (counts[cat] !== undefined) counts[cat]++;
+                });
+
+                const growth = prev === null ? { champion: 0, candidate: 0, plus: 0, member: 0 } : {
+                    champion: counts.champion - prev.champion,
+                    candidate: counts.candidate - prev.candidate,
+                    plus: counts.plus - prev.plus,
+                    member: counts.member - prev.member
+                };
+
+                rows.push({ month: m, isFirst: idx === 0, counts, growth });
+                prev = counts;
+            });
+
+            const selMonthProd = (document.getElementById('filterMonthSummary')?.value || document.getElementById('filterMonthProd')?.value || "");
+            let targetIdx = rows.length - 1;
+            if (selMonthProd) {
+                const foundIdx = rows.findIndex(r => r.month === selMonthProd);
+                if (foundIdx >= 0) targetIdx = foundIdx;
+            }
+            const latest = rows[targetIdx];
+            const prevRow = targetIdx > 0 ? rows[targetIdx - 1] : null;
+            if (latestLabel) latestLabel.textContent = formatSelectedMonthLabel(latest.month);
+
+            const setCard = (countId, growthId, key) => {
+                const cEl = document.getElementById(countId);
+                const gEl = document.getElementById(growthId);
+                if (cEl) cEl.textContent = latest.counts[key];
+                if (gEl) {
+                    if (latest.isFirst) {
+                        gEl.textContent = "Growth: Baseline";
+                        gEl.style.color = "#9fb3c8";
+                    } else {
+                        const g = latest.growth[key];
+                        const sign = g > 0 ? "+" : "";
+                        gEl.textContent = `Growth: ${sign}${g} vs ${formatSelectedMonthLabel(prevRow.month)}`;
+                        gEl.style.color = g > 0 ? "#34d399" : (g < 0 ? "#f87171" : "#9fb3c8");
+                    }
+                }
+            };
+
+            setCard('pplCountChampion', 'pplGrowthChampion', 'champion');
+            setCard('pplCountCandidate', 'pplGrowthCandidate', 'candidate');
+            setCard('pplCountPlus', 'pplGrowthPlus', 'plus');
+            setCard('pplCountMember', 'pplGrowthMember', 'member');
+
+            let html = "";
+            rows.forEach(r => {
+                html += `<tr>
+                    <td><strong>${escapeHtml(formatSelectedMonthLabel(r.month))}</strong></td>
+                    <td><strong>${r.counts.champion}</strong> ${formatGrowthText(r.growth.champion, r.isFirst)}</td>
+                    <td><strong>${r.counts.candidate}</strong> ${formatGrowthText(r.growth.candidate, r.isFirst)}</td>
+                    <td><strong>${r.counts.plus}</strong> ${formatGrowthText(r.growth.plus, r.isFirst)}</td>
+                    <td><strong>${r.counts.member}</strong> ${formatGrowthText(r.growth.member, r.isFirst)}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function renderProductivityDashboard() {
+            const selectedStore = cleanStr(document.getElementById('filterStoreProd')?.value || "");
+            const selectedPpl = cleanStr(document.getElementById('filterPplProd')?.value || "");
+            const selectedTask = cleanStr(document.getElementById('filterTaskProd')?.value || "");
+            const selectedAct = document.getElementById('filterActivityProd')?.value || "";
+            const selectedQuiz = document.getElementById('filterQuizProd')?.value || "";
+
+            const tbodyMonthly = document.querySelector('#tabelProdMonthly tbody');
+            const tbodyRemoved = document.querySelector('#tabelProdRemoved tbody');
+
+            const filtered = productivityData.filter(r => {
+                if (!r.selectedMonth) return false;
+                if (selectedStore && cleanStr(r.currentStoreName) !== selectedStore) return false;
+                if (selectedPpl && cleanStr(r.peopleProgramLevel) !== selectedPpl) return false;
+                if (selectedTask && cleanStr(r.task) !== selectedTask) return false;
+
+                if (selectedAct) {
+                    const actPct = parseActivityPercent(r.activityLast4Weeks);
+                    if (selectedAct === "under75" && !(actPct !== null && actPct < 75)) return false;
+                    if (selectedAct === "gte75" && !(actPct !== null && actPct >= 75)) return false;
+                    if (selectedAct === "nodata" && actPct !== null) return false;
+                }
+
+                if (selectedQuiz && classifyQuizStatus(r.quizPassStatusDetail) !== selectedQuiz) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbodyMonthly.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Tidak ada data Productivity sesuai filter yang dipilih.</td></tr>`;
+                tbodyRemoved.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Tidak ada data akun diremove.</td></tr>`;
+                document.getElementById('removedCountBadge').textContent = "0";
+                document.getElementById('removedCompareMonth').textContent = "-";
+                document.getElementById('prodKpiLatestAccounts').textContent = "0";
+                document.getElementById('prodKpiLatestMonth').textContent = "-";
+                document.getElementById('prodKpiGrowth').textContent = "0";
+                document.getElementById('prodKpiComplete').textContent = "0";
+                document.getElementById('prodKpiCompleteSub').textContent = "0% dari total akun";
+                document.getElementById('prodKpiRemoved').textContent = "0";
+                document.getElementById('prodKpiUnder75').textContent = "0";
+                document.getElementById('prodKpiQuizPass').textContent = "0%";
+                const pplDonutLbl = document.getElementById('prodPplDonutMonth');
+                if (pplDonutLbl) pplDonutLbl.textContent = "-";
+                destroyProdCharts();
+                return;
+            }
+
+            const monthGroups = new Map();
+            filtered.forEach(rec => {
+                const mLabel = rec.selectedMonth;
+                if (!monthGroups.has(mLabel)) monthGroups.set(mLabel, new Map());
+                const accKey = getAccountKey(rec);
+                if (!accKey) return;
+                monthGroups.get(mLabel).set(accKey, rec);
+            });
+
+            const sortedMonths = Array.from(monthGroups.keys()).sort((a, b) => {
+                const ka = parseMonthSortKey(a);
+                const kb = parseMonthSortKey(b);
+                return ka !== kb ? ka - kb : a.localeCompare(b);
+            });
+
+            currentProdMonthlyStats = [];
+            let prevTotal = null;
+
+            sortedMonths.forEach((monthLabel, idx) => {
+                const records = Array.from(monthGroups.get(monthLabel).values());
+                const total = records.length;
+                const growth = prevTotal === null ? 0 : (total - prevTotal);
+
+                const completeList = [];
+                const incompleteList = [];
+                let under75Count = 0;
+                let above75Count = 0;
+                let passedCount = 0;
+                let dnaCount = 0;
+                let failedCount = 0;
+                const pplCounts = { champion: 0, candidate: 0, plus: 0, member: 0, other: 0 };
+
+                records.forEach(r => {
+                    if (isTaskComplete(r)) completeList.push(r);
+                    else incompleteList.push(r);
+
+                    const actPct = parseActivityPercent(r.activityLast4Weeks);
+                    if (actPct === null || actPct < 75) under75Count++;
+                    else above75Count++;
+
+                    const qCat = classifyQuizStatus(r.quizPassStatusDetail);
+                    if (qCat === "passed") passedCount++;
+                    else if (qCat === "failed") failedCount++;
+                    else dnaCount++;
+
+                    const pplCat = classifyPplLevel(r.peopleProgramLevel);
+                    if (pplCounts[pplCat] !== undefined) pplCounts[pplCat]++;
+                    else pplCounts.other++;
+                });
+
+                const pctComplete = total > 0 ? Math.round((completeList.length / total) * 1000) / 10 : 0;
+                const pctUnder75 = total > 0 ? Math.round((under75Count / total) * 1000) / 10 : 0;
+                const pctPassed = total > 0 ? Math.round((passedCount / total) * 1000) / 10 : 0;
+                const pctDna = total > 0 ? Math.round((dnaCount / total) * 1000) / 10 : 0;
+                const pctFailed = total > 0 ? Math.round((failedCount / total) * 1000) / 10 : 0;
+
+                const taskLabels = Array.from(new Set(records.map(r => r.task).filter(Boolean)));
+                const taskSummary = taskLabels.length === 0 ? "-" : (taskLabels.length === 1 ? taskLabels[0] : taskLabels.slice(0, 2).join(", ") + (taskLabels.length > 2 ? ` (+${taskLabels.length - 2})` : ""));
+
+                currentProdMonthlyStats.push({
+                    month: monthLabel,
+                    task: taskSummary,
+                    isFirst: idx === 0,
+                    total,
+                    growth,
+                    completeCount: completeList.length,
+                    incompleteCount: incompleteList.length,
+                    pctComplete,
+                    incompleteList,
+                    under75Count,
+                    above75Count,
+                    pctUnder75,
+                    passedCount,
+                    dnaCount,
+                    failedCount,
+                    pctPassed,
+                    pctDna,
+                    pctFailed,
+                    pplCounts
+                });
+
+                prevTotal = total;
+            });
+
+            const latestMonth = sortedMonths[sortedMonths.length - 1];
+            const latestAccKeys = new Set(monthGroups.get(latestMonth).keys());
+            const removedMap = new Map();
+
+            for (let i = 0; i < sortedMonths.length - 1; i++) {
+                const mLabel = sortedMonths[i];
+                monthGroups.get(mLabel).forEach((rec, accKey) => {
+                    if (!latestAccKeys.has(accKey)) {
+                        removedMap.set(accKey, {
+                            name: rec.fullName || "-",
+                            email: rec.seedEmail || "-",
+                            store: rec.currentStoreName || "-",
+                            lastMonth: mLabel,
+                            lastStatus: rec.status || "-"
+                        });
+                    }
+                });
+            }
+            const removedList = Array.from(removedMap.values());
+
+            const selMonthProd = document.getElementById('filterMonthProd')?.value || "";
+            let activeIdx = currentProdMonthlyStats.length - 1;
+            if (selMonthProd) {
+                const fIdx = currentProdMonthlyStats.findIndex(s => s.month === selMonthProd);
+                if (fIdx >= 0) activeIdx = fIdx;
+            }
+            const latestStat = currentProdMonthlyStats[activeIdx];
+            window.currentProdUnder75Records = Array.from(monthGroups.get(latestStat.month).values()).filter(r => {
+                const p = parseActivityPercent(r.activityLast4Weeks);
+                return p === null || p < 75;
+            });
+            window.currentProdUnder75MonthLabel = formatSelectedMonthLabel(latestStat.month);
+
+            document.getElementById('prodKpiLatestAccounts').textContent = latestStat.total;
+            document.getElementById('prodKpiLatestMonth').textContent = formatSelectedMonthLabel(latestStat.month);
+
+            const growthEl = document.getElementById('prodKpiGrowth');
+            if (activeIdx === 0) {
+                growthEl.textContent = "—";
+                growthEl.style.color = "#9fb3c8";
+                document.getElementById('prodKpiGrowthSub').textContent = "Bulan awal data";
+            } else {
+                const prevStat = currentProdMonthlyStats[activeIdx - 1];
+                const gVal = latestStat.total - prevStat.total;
+                const sign = gVal > 0 ? "+" : "";
+                growthEl.textContent = `${sign}${gVal}`;
+                growthEl.style.color = gVal > 0 ? "#34d399" : (gVal < 0 ? "#f87171" : "#9fb3c8");
+                document.getElementById('prodKpiGrowthSub').textContent = `vs ${formatSelectedMonthLabel(prevStat.month)}`;
+            }
+
+            document.getElementById('prodKpiComplete').textContent = `${latestStat.completeCount} / ${latestStat.total}`;
+            document.getElementById('prodKpiCompleteSub').textContent = `${latestStat.pctComplete}% selesai 100%`;
+
+            document.getElementById('prodKpiRemoved').textContent = removedList.length;
+            document.getElementById('prodKpiUnder75').textContent = latestStat.under75Count;
+            document.getElementById('prodKpiUnder75Sub').textContent = `${latestStat.pctUnder75}% dari akun (${formatSelectedMonthLabel(latestStat.month)})`;
+
+            document.getElementById('prodKpiQuizPass').textContent = `${latestStat.pctPassed}%`;
+            document.getElementById('prodKpiQuizPassSub').textContent = `${latestStat.passedCount} Passed • ${latestStat.dnaCount} DNA • ${latestStat.failedCount} Failed`;
+
+            renderProdMonthlyTable();
+
+            document.getElementById('removedCountBadge').textContent = removedList.length;
+            document.getElementById('removedCompareMonth').textContent = formatSelectedMonthLabel(latestMonth);
+            if (removedList.length === 0) {
+                tbodyRemoved.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Tidak ada akun yang diremove.</td></tr>`;
+            } else {
+                let rHtml = "";
+                removedList.forEach((item, i) => {
+                    rHtml += `<tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${escapeHtml(item.name)}</strong></td>
+                        <td>${escapeHtml(item.email)}</td>
+                        <td>${escapeHtml(item.store)}</td>
+                        <td><span class="status-badge danger">${escapeHtml(formatSelectedMonthLabel(item.lastMonth))}</span></td>
+                        <td>${escapeHtml(item.lastStatus)}</td>
+                    </tr>`;
+                });
+                tbodyRemoved.innerHTML = rHtml;
+            }
+
+            renderProdCharts(currentProdMonthlyStats);
+        }
+
+        function renderProdMonthlyTable() {
+            const tbodyMonthly = document.querySelector('#tabelProdMonthly tbody');
+            if (!tbodyMonthly) return;
+            if (!currentProdMonthlyStats || currentProdMonthlyStats.length === 0) {
+                tbodyMonthly.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--text-muted);">Tidak ada data Productivity sesuai filter yang dipilih.</td></tr>`;
+                return;
+            }
+            let monthlyHtml = "";
+            currentProdMonthlyStats.forEach((s, idx) => {
+                const gClass = s.isFirst ? "growth-zero" : (s.growth > 0 ? "growth-pos" : (s.growth < 0 ? "growth-neg" : "growth-zero"));
+                const gText = s.isFirst ? "Baseline" : (s.growth > 0 ? `+${s.growth}` : `${s.growth}`);
+                monthlyHtml += `<tr>
+                    <td title="${escapeHtml(s.month)}"><strong>${escapeHtml(s.task || "-")}</strong></td>
+                    <td><strong>${s.total}</strong></td>
+                    <td class="${gClass}">${gText}</td>
+                    <td><span class="status-badge sudah">${s.completeCount} (${s.pctComplete}%)</span></td>
+                    <td><span class="status-badge belum">${s.incompleteCount}</span></td>
+                    <td>
+                        ${s.incompleteCount > 0
+                            ? `<button type="button" class="btn-action-outline" onclick="openProdIncompleteModal(${idx})">Lihat Belum (${s.incompleteCount})</button>`
+                            : `<span class="status-badge sudah">✅ 100%</span>`
+                        }
+                    </td>
+                    <td><span class="status-badge ${s.under75Count > 0 ? 'belum' : 'sudah'}">${s.under75Count} (${s.pctUnder75}%)</span></td>
+                    <td style="color:#34d399; font-weight:700;">${s.pctPassed}% <span style="color:var(--text-muted); font-weight:400;">(${s.passedCount})</span></td>
+                    <td style="color:#fbbf24; font-weight:700;">${s.pctDna}% <span style="color:var(--text-muted); font-weight:400;">(${s.dnaCount})</span></td>
+                    <td style="color:#f87171; font-weight:700;">${s.pctFailed}% <span style="color:var(--text-muted); font-weight:400;">(${s.failedCount})</span></td>
+                </tr>`;
+            });
+            tbodyMonthly.innerHTML = monthlyHtml;
+        }
+
+        function sortProdMonthlyTable(key) {
+            if (!currentProdMonthlyStats || currentProdMonthlyStats.length === 0) return;
+            if (prodMonthlySortState.key === key) {
+                prodMonthlySortState.dir = prodMonthlySortState.dir === 'asc' ? 'desc' : 'asc';
+            } else {
+                prodMonthlySortState.key = key;
+                prodMonthlySortState.dir = (key === 'task') ? 'asc' : 'desc';
+            }
+            const dirMul = prodMonthlySortState.dir === 'asc' ? 1 : -1;
+
+            currentProdMonthlyStats.sort((a, b) => {
+                if (key === 'task') {
+                    return String(a.task || '').localeCompare(String(b.task || ''), 'id') * dirMul;
+                }
+                const va = Number(a[key] ?? 0);
+                const vb = Number(b[key] ?? 0);
+                return (va - vb) * dirMul;
+            });
+
+            document.querySelectorAll('#tabelProdMonthly .sort-icon').forEach(el => el.textContent = '⇅');
+            const activeIcon = document.getElementById(`sort-prodMonthly-${key}`);
+            if (activeIcon) activeIcon.textContent = prodMonthlySortState.dir === 'asc' ? '▲' : '▼';
+
+            renderProdMonthlyTable();
+        }
+
+        function sortGenericTable(tableId, colIndex) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            if (rows.length <= 1) return;
+
+            const stateKey = `${tableId}_${colIndex}`;
+            const nextDir = genericTableSortState[stateKey] === 'asc' ? 'desc' : 'asc';
+            genericTableSortState[stateKey] = nextDir;
+            const dirMul = nextDir === 'asc' ? 1 : -1;
+
+            rows.sort((a, b) => {
+                const aText = (a.children[colIndex]?.innerText || '').trim();
+                const bText = (b.children[colIndex]?.innerText || '').trim();
+                const aNum = parseFloat(aText.replace(/[^0-9.-]/g, ''));
+                const bNum = parseFloat(bText.replace(/[^0-9.-]/g, ''));
+                if (!isNaN(aNum) && !isNaN(bNum) && /^\-?\d+(\.\d+)?%?$/.test(aText.replace(/\s+/g, ''))) {
+                    return (aNum - bNum) * dirMul;
+                }
+                return aText.localeCompare(bText, 'id') * dirMul;
+            });
+
+            rows.forEach((row, idx) => {
+                if (row.children[0] && /^\d+$/.test(row.children[0].innerText.trim())) {
+                    row.children[0].innerText = idx + 1;
+                }
+                tbody.appendChild(row);
+            });
+        }
+
+        function destroyProdCharts() {
+            if (prodAccountGrowthChart) { prodAccountGrowthChart.destroy(); prodAccountGrowthChart = null; }
+            if (prodTaskCompleteChart) { prodTaskCompleteChart.destroy(); prodTaskCompleteChart = null; }
+            if (prodActivityChart) { prodActivityChart.destroy(); prodActivityChart = null; }
+            if (prodQuizChart) { prodQuizChart.destroy(); prodQuizChart = null; }
+            if (prodPplBarChart) { prodPplBarChart.destroy(); prodPplBarChart = null; }
+        }
+
+        function renderProdCharts(stats) {
+            destroyProdCharts();
+            if (!stats || stats.length === 0) return;
+
+            const labels = stats.map(s => formatSelectedMonthLabel(s.month));
+            const baseDatalabels = {
+                color: '#f8fafc',
+                font: { weight: 'bold', size: 10.5 },
+                formatter: (v) => (v === null || v === undefined || v === 0 ? '' : v)
+            };
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#e2e8f0', font: { size: 11 } } },
+                    datalabels: baseDatalabels
+                },
+                scales: {
+                    x: { ticks: { color: '#9fb3c8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    y: { ticks: { color: '#9fb3c8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.07)' }, beginAtZero: true }
+                }
+            };
+
+            // 1. Account Count & Growth Chart
+            const ctx1 = document.getElementById('prodAccountGrowthChart').getContext('2d');
+            prodAccountGrowthChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Jumlah Akun',
+                            data: stats.map(s => s.total),
+                            backgroundColor: 'rgba(250, 204, 21, 0.78)',
+                            borderColor: '#fef08a',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            yAxisID: 'y',
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                color: '#fef08a',
+                                font: { weight: 'bold', size: 11 },
+                                formatter: (v) => v
+                            }
+                        },
+                        {
+                            label: 'Growth (+/-)',
+                            data: stats.map(s => s.isFirst ? null : s.growth),
+                            type: 'line',
+                            borderColor: '#34d399',
+                            backgroundColor: '#34d399',
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            pointRadius: 4,
+                            yAxisID: 'y1',
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'bottom',
+                                color: '#34d399',
+                                font: { weight: 'bold', size: 10.5 },
+                                formatter: (v) => (v === null || v === undefined ? '' : (v > 0 ? `+${v}` : v))
+                            }
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0', font: { size: 11 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#9fb3c8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: {
+                            position: 'left',
+                            beginAtZero: true,
+                            ticks: { color: '#fef08a', font: { size: 11 } },
+                            grid: { color: 'rgba(255,255,255,0.07)' }
+                        },
+                        y1: {
+                            position: 'right',
+                            ticks: { color: '#34d399', font: { size: 11 } },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+
+            // 2. 100% Complete Task vs Belum Complete
+            const ctx2 = document.getElementById('prodTaskCompleteChart').getContext('2d');
+            prodTaskCompleteChart = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: '100% Complete', data: stats.map(s => s.completeCount), backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 4 },
+                        { label: 'Belum Complete', data: stats.map(s => s.incompleteCount), backgroundColor: 'rgba(245, 158, 11, 0.85)', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    ...commonOptions,
+                    scales: {
+                        x: { stacked: true, ticks: { color: '#9fb3c8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { stacked: true, beginAtZero: true, ticks: { color: '#9fb3c8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.07)' } }
+                    }
+                }
+            });
+
+            // 3. Activity Last 4 Weeks (<75% vs >=75%)
+            const ctx3 = document.getElementById('prodActivityChart').getContext('2d');
+            prodActivityChart = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Under 75%', data: stats.map(s => s.under75Count), backgroundColor: 'rgba(239, 68, 68, 0.82)', borderRadius: 4 },
+                        { label: '75% ke atas', data: stats.map(s => s.above75Count), backgroundColor: 'rgba(56, 189, 248, 0.82)', borderRadius: 4 }
+                    ]
+                },
+                options: commonOptions
+            });
+
+            // 4. Quiz Pass Status Detail (% per Bulan)
+            const ctx4 = document.getElementById('prodQuizChart').getContext('2d');
+            prodQuizChart = new Chart(ctx4, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Passed (%)', data: stats.map(s => s.pctPassed), backgroundColor: 'rgba(16, 185, 129, 0.88)' },
+                        { label: 'Did Not Attempt (%)', data: stats.map(s => s.pctDna), backgroundColor: 'rgba(245, 158, 11, 0.88)' },
+                        { label: 'Failed (%)', data: stats.map(s => s.pctFailed), backgroundColor: 'rgba(239, 68, 68, 0.88)' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0', font: { size: 11 } } },
+                        datalabels: {
+                            color: '#061224',
+                            font: { weight: 'bold', size: 10 },
+                            formatter: (v) => (v >= 6 ? `${v}%` : '')
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, ticks: { color: '#9fb3c8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { stacked: true, max: 100, beginAtZero: true, ticks: { color: '#9fb3c8', font: { size: 11 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.07)' } }
+                    }
+                }
+            });
+
+            // 5. People Program Level Horizontal Bar Chart (Selected Month)
+            const selM = document.getElementById('filterMonthProd')?.value || "";
+            let barIdx = stats.length - 1;
+            if (selM) {
+                const fI = stats.findIndex(s => s.month === selM);
+                if (fI >= 0) barIdx = fI;
+            }
+            const targetStat = stats[barIdx];
+            const pplBarMonthEl = document.getElementById('prodPplBarMonth');
+            if (pplBarMonthEl) pplBarMonthEl.textContent = formatSelectedMonthLabel(targetStat.month);
+
+            const pc = targetStat.pplCounts || { champion: 0, candidate: 0, plus: 0, member: 0, other: 0 };
+            const pplLabels = ['Apple Champion', 'Apple Champion Candidate', 'Apple Champion Plus', 'Member'];
+            const pplValues = [pc.champion, pc.candidate, pc.plus, pc.member];
+            const pplColors = ['#facc15', '#38bdf8', '#10b981', '#a78bfa'];
+            const pplTotal = pplValues.reduce((a, b) => a + b, 0);
+
+            const ctx5 = document.getElementById('prodPplBarChart').getContext('2d');
+            prodPplBarChart = new Chart(ctx5, {
+                type: 'bar',
+                data: {
+                    labels: pplLabels,
+                    datasets: [{
+                        label: 'Jumlah Akun',
+                        data: pplValues,
+                        backgroundColor: pplColors,
+                        borderRadius: 6,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#fef08a',
+                            font: { weight: 'bold', size: 11.5 },
+                            formatter: (val) => {
+                                const pct = pplTotal > 0 ? Math.round((val / pplTotal) * 1000) / 10 : 0;
+                                return `${val} (${pct}%)`;
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { color: '#9fb3c8', font: { size: 11 } },
+                            grid: { color: 'rgba(255,255,255,0.07)' }
+                        },
+                        y: {
+                            ticks: { color: '#e2e8f0', font: { size: 12, weight: '600' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function openProdIncompleteModal(monthIdx) {
+            const stat = currentProdMonthlyStats[monthIdx];
+            if (!stat) return;
+            currentProdIncompleteMonth = stat.month;
+            currentProdIncompleteList = stat.incompleteList || [];
+
+            document.getElementById('prodIncompleteModalTitle').textContent = `⚠️ Belum 100% Complete Task — ${formatSelectedMonthLabel(stat.month)} (${currentProdIncompleteList.length} orang)`;
+            document.getElementById('searchIncompleteProd').value = "";
+            renderIncompleteTableRows(currentProdIncompleteList);
+            document.getElementById('prodIncompleteModal').style.display = 'flex';
+        }
+
+        function filterIncompleteModalRows() {
+            const q = cleanStr(document.getElementById('searchIncompleteProd').value);
+            if (!q) {
+                renderIncompleteTableRows(currentProdIncompleteList);
+                return;
+            }
+            const filtered = currentProdIncompleteList.filter(r =>
+                cleanStr(r.fullName).includes(q) ||
+                cleanStr(r.seedEmail).includes(q) ||
+                cleanStr(r.currentStoreName).includes(q)
+            );
+            renderIncompleteTableRows(filtered);
+        }
+
+        function renderIncompleteTableRows(list) {
+            const tbody = document.querySelector('#tabelProdIncomplete tbody');
+            if (!list || list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Tidak ada data ditemukan.</td></tr>`;
+                return;
+            }
+            let html = "";
+            list.forEach((r, i) => {
+                const actPct = parseActivityPercent(r.activityLast4Weeks);
+                const actDisplay = actPct !== null ? `${actPct}%` : (r.activityLast4Weeks || "-");
+                html += `<tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${escapeHtml(r.fullName || "-")}</strong></td>
+                    <td>${escapeHtml(r.currentStoreName || "-")}</td>
+                    <td>${escapeHtml(r.seedEmail || "-")}</td>
+                    <td>${escapeHtml(r.task || "-")}</td>
+                    <td><span class="status-badge belum">${escapeHtml(r.status || "-")}</span></td>
+                    <td>${escapeHtml(actDisplay)}</td>
+                    <td>${escapeHtml(r.quizPassStatusDetail || "-")}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function closeProdIncompleteModal() {
+            document.getElementById('prodIncompleteModal').style.display = 'none';
+        }
+
+        function openUnder75Modal() {
+            const list = window.currentProdUnder75Records || [];
+            const lbl = window.currentProdUnder75MonthLabel || "-";
+            document.getElementById('prodUnder75ModalTitle').textContent = `⚡ Activity < 75% (4 Wks) — ${lbl} (${list.length} orang)`;
+            const tbody = document.querySelector('#tabelProdUnder75 tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Tidak ada akun dengan Activity &lt; 75%.</td></tr>`;
+            } else {
+                tbody.innerHTML = list.map((r, i) => {
+                    const p = parseActivityPercent(r.activityLast4Weeks);
+                    const pStr = p !== null ? `${p}%` : (r.activityLast4Weeks || "-");
+                    return `<tr>
+                        <td>${i + 1}</td>
+                        <td><strong>${escapeHtml(r.fullName || "-")}</strong></td>
+                        <td>${escapeHtml(r.currentStoreName || "-")}</td>
+                        <td>${escapeHtml(r.seedEmail || "-")}</td>
+                        <td>${escapeHtml(r.peopleProgramLevel || "-")}</td>
+                        <td><span class="status-badge belum">${escapeHtml(pStr)}</span></td>
+                        <td>${escapeHtml(r.quizPassStatusDetail || "-")}</td>
+                    </tr>`;
+                }).join("");
+            }
+            document.getElementById('prodUnder75Modal').style.display = 'flex';
+        }
+        function closeUnder75Modal() {
+            document.getElementById('prodUnder75Modal').style.display = 'none';
+        }
+
+        function exportIncompleteCsv() {
+            if (!currentProdIncompleteList || currentProdIncompleteList.length === 0) {
+                alert("Tidak ada data untuk diexport.");
+                return;
+            }
+            let csv = "No,Bulan,Nama,Store,SEED Email,Task,Status,Activity Last 4 Weeks,Quiz Status\n";
+            currentProdIncompleteList.forEach((r, i) => {
+                const actPct = parseActivityPercent(r.activityLast4Weeks);
+                const actStr = actPct !== null ? `${actPct}%` : String(r.activityLast4Weeks || "");
+                csv += `${i + 1},"${formatSelectedMonthLabel(currentProdIncompleteMonth)}","${(r.fullName || "").replace(/"/g, '""')}","${(r.currentStoreName || "").replace(/"/g, '""')}","${(r.seedEmail || "").replace(/"/g, '""')}","${(r.task || "").replace(/"/g, '""')}","${(r.status || "").replace(/"/g, '""')}","${actStr}","${(r.quizPassStatusDetail || "").replace(/"/g, '""')}"\n`;
+            });
+            downloadCsvBlob(csv, `Belum_Complete_${currentProdIncompleteMonth.replace(/\s+/g, '_')}.csv`);
+        }
+
+        function exportProductivityCsv() {
+            if (!currentProdMonthlyStats || currentProdMonthlyStats.length === 0) {
+                alert("Tidak ada data Productivity untuk diexport.");
+                return;
+            }
+            let csv = "Selected Month,Total Akun,Growth,100% Complete,Belum Complete,Pct Complete,Activity Under 75%,Pct Under 75%,Quiz Passed %,Did Not Attempt %,Failed %\n";
+            currentProdMonthlyStats.forEach(s => {
+                csv += `"${formatSelectedMonthLabel(s.month)}", ${s.total},${s.isFirst ? 0 : s.growth},${s.completeCount},${s.incompleteCount},${s.pctComplete}%,${s.under75Count},${s.pctUnder75}%,${s.pctPassed}%,${s.pctDna}%,${s.pctFailed}%\n`;
+            });
+            downloadCsvBlob(csv, "Productivity_Monthly_Summary.csv");
+        }
+
+        function downloadCsvBlob(csvText, filename) {
+            const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // ==============================
+        // EXISTING SUBMIT / REKAP / SUMMARY
+        // ==============================
         function cekStatusSubmit(namaSales) {
             const statusCell = document.getElementById('valStatus');
             const buktiCell = document.getElementById('valBukti');
@@ -839,8 +2740,8 @@
                 }
                 
                 btnKirim.disabled = true;
-                btnKirim.style.background = "#3f3f46";
-                btnKirim.style.color = "#a1a1aa";
+                btnKirim.style.background = "#1e3a5f";
+                btnKirim.style.color = "#9fb3c8";
                 btnKirim.style.boxShadow = "none";
                 btnKirim.style.cursor = "not-allowed";
                 btnKirim.textContent = "Sudah Submit Bulan Ini (Tidak Bisa Kirim Lagi)";
@@ -898,14 +2799,14 @@
             if (filtered.length === 0) {
                 const noItem = document.createElement('div');
                 noItem.textContent = "Nama tidak ditemukan dalam database";
-                noItem.style.color = "#a1a1aa";
+                noItem.style.color = "#9fb3c8";
                 autocompleteList.appendChild(noItem);
                 return;
             }
 
             filtered.forEach(row => {
                 const item = document.createElement('div');
-                item.innerHTML = `<strong style="color:var(--gold-light);">${row[2]}</strong> <span style="color:#a1a1aa; font-size:11px;">(${row[1] || 'Store -'})</span>`;
+                item.innerHTML = `<strong style="color:var(--gold-light);">${row[2]}</strong> <span style="color:#9fb3c8; font-size:11px;">(${row[1] || 'Store -'})</span>`;
                 
                 item.addEventListener('click', function() {
                     searchInput.value = row[2];
@@ -939,27 +2840,47 @@
         let fileType = "";
         let fileName = "";
 
+        function resizeImageTo720p(dataUrl, mimeType, callback) {
+            const img = new Image();
+            img.onload = function() {
+                const maxW = 1280;
+                const maxH = 720;
+                let w = img.width;
+                let h = img.height;
+                const scale = Math.min(maxW / w, maxH / h, 1);
+                w = Math.max(1, Math.round(w * scale));
+                h = Math.max(1, Math.round(h * scale));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const outMime = (mimeType === 'image/png' || mimeType === 'image/webp') ? mimeType : 'image/jpeg';
+                const quality = outMime === 'image/png' ? undefined : 0.85;
+                const resizedUrl = canvas.toDataURL(outMime, quality);
+                callback(resizedUrl, outMime);
+            };
+            img.src = dataUrl;
+        }
+
         function tampilkanPreview(event) {
             const input = event.target;
             const preview = document.getElementById('preview-img');
             
             if (input.files && input.files[0]) {
                 const file = input.files[0];
-                if (file.size > 2 * 1024 * 1024) {
-                    alert("Ukuran file terlalu besar! Maksimal 2 MB.");
-                    input.value = "";
-                    preview.style.display = 'none';
-                    base64Data = "";
-                    return;
-                }
                 fileName = file.name;
-                fileType = file.type;
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    preview.src = e.target.result;
-                    preview.style.display = 'block';
-                    base64Data = e.target.result.split(',')[1];
-                }
+                    resizeImageTo720p(e.target.result, file.type, function(resizedUrl, outMime) {
+                        fileType = outMime;
+                        preview.src = resizedUrl;
+                        preview.style.display = 'block';
+                        base64Data = resizedUrl.split(',')[1] || "";
+                    });
+                };
                 reader.readAsDataURL(file);
             }
         }
@@ -1030,15 +2951,13 @@
                 return;
             }
 
-            let tanggalBersih = tanggalInput;
-
             btnKirim.style.display = 'none';
             loading.style.display = 'block';
 
             const payload = {
                 nama: typedNameInput,
                 store: store,
-                tanggal: tanggalBersih,
+                tanggal: tanggalInput,
                 fileName: fileName,
                 mimeType: fileType,
                 fileData: base64Data
@@ -1051,7 +2970,7 @@
                 body: JSON.stringify(payload)
             })
             .then(() => {
-                alert("Berhasil! Data telah dikirim ke Google Sheets.");
+                alert("Berhasil! Data submit telah tersimpan.");
                 document.getElementById('valStatus').innerHTML = `<span class="status-badge sudah">✅ Sudah Submit</span>`;
                 const previewSrc = document.getElementById('preview-img').src;
                 document.getElementById('valBukti').innerHTML = `<img src="${previewSrc}" class="proof-thumbnail" onclick="openModal('${previewSrc}')">`;
@@ -1062,7 +2981,7 @@
                 base64Data = "";
                 loading.style.display = 'none';
                 btnKirim.style.display = 'block';
-                loadDataFromSheets();
+                loadDataFromSheets(false);
             })
             .catch(error => {
                 console.error('Error:', error);
@@ -1139,9 +3058,7 @@
                 const uniqueStaffMap = new Map();
                 rawStaffList.forEach(staff => {
                     let staffName = cleanStr(staff[2]);
-                    if (!uniqueStaffMap.has(staffName)) {
-                        uniqueStaffMap.set(staffName, staff);
-                    }
+                    if (!uniqueStaffMap.has(staffName)) uniqueStaffMap.set(staffName, staff);
                 });
                 const staffList = Array.from(uniqueStaffMap.values());
                 const totalStaff = staffList.length;
@@ -1149,13 +3066,7 @@
                 let sudahCount = 0;
                 staffList.forEach(staff => {
                     const targetNamaStaff = cleanStr(staff[2]);
-                    
-                    const sudahSubmit = filteredSubmits.some(sub => {
-                        let namaDiSubmit = cleanStr(sub[1]);
-                        return namaDiSubmit === targetNamaStaff;
-                    });
-                    
-                    if (sudahSubmit) sudahCount++;
+                    if (filteredSubmits.some(sub => cleanStr(sub[1]) === targetNamaStaff)) sudahCount++;
                 });
 
                 const percent = totalStaff > 0 ? Math.round((sudahCount / totalStaff) * 100) : 0;
@@ -1182,10 +3093,8 @@
             tabel.innerHTML = html;
 
             setTimeout(() => {
-                const fillBars = tabel.querySelectorAll('div[data-target-width]');
-                fillBars.forEach(bar => {
-                    const targetW = bar.getAttribute('data-target-width');
-                    bar.style.width = targetW + '%';
+                tabel.querySelectorAll('div[data-target-width]').forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-target-width') + '%';
                 });
             }, 50);
 
@@ -1256,20 +3165,16 @@
             } else {
                 staffList.forEach((staff, i) => {
                     const staffName = cleanStr(staff[2]);
-                    
                     const currentYear = String(new Date().getFullYear());
                     const matchedSubmits = submitHistory.filter(sub => {
                         let namaDiSub = cleanStr(sub[1]);
                         let ym = getYearMonth(sub[0]);
-                        
                         if (namaDiSub !== staffName) return false;
                         if (!selectedBulan) return true;
-                        
                         return ym === `${currentYear}-${selectedBulan}`;
                     });
 
                     const subMatch = matchedSubmits.length > 0 ? matchedSubmits[matchedSubmits.length - 1] : null;
-                    
                     const sudah = !!subMatch;
                     const tgl = sudah ? formatTanggalDisplay(subMatch[0]) : "-";
                     const badge = sudah ? `<span class="status-badge sudah">✅ Sudah</span>` : `<span class="status-badge belum">⚠️ Belum</span>`;
@@ -1289,7 +3194,6 @@
             document.getElementById('staffDetailModal').style.display = 'none';
         }
 
-        // Fungsi Modal Lihat Toko per AM
         function getMonthlySubmitsForReport() {
             const selectedBulan = document.getElementById('filterBulanRekap').value;
             const currentYear = String(new Date().getFullYear());
@@ -1306,15 +3210,8 @@
                 const nama = String(row[2] || "").trim();
                 const store = String(row[1] || "").trim();
                 let rowAm = String(row[8] || "").trim();
-                if (!rowAm || rowAm.toLowerCase() === "am" || rowAm.toLowerCase() === "area manager") {
-                    rowAm = "Unassigned / Lainnya";
-                }
-                return nama !== "" && 
-                       store !== "" && 
-                       nama.toLowerCase() !== "employee name" && 
-                       nama.toLowerCase() !== "nama" && 
-                       store.toLowerCase() !== "store" &&
-                       rowAm === amName;
+                if (!rowAm || rowAm.toLowerCase() === "am" || rowAm.toLowerCase() === "area manager") rowAm = "Unassigned / Lainnya";
+                return nama !== "" && store !== "" && nama.toLowerCase() !== "employee name" && nama.toLowerCase() !== "nama" && store.toLowerCase() !== "store" && rowAm === amName;
             });
 
             let html = `<tr><th>No</th><th>Nama Toko</th><th>Nama Staff</th><th>Status</th></tr>`;
@@ -1322,17 +3219,9 @@
                 html += `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Tidak ada data staff untuk Area Manager ini.</td></tr>`;
             } else {
                 validStaffMaster.forEach((staff, i) => {
-                    const staffName = cleanStr(staff[2]);
-                    const storeName = staff[1];
-                    const sudah = submittedNames.has(staffName);
+                    const sudah = submittedNames.has(cleanStr(staff[2]));
                     const badge = sudah ? `<span class="status-badge sudah">✅ Sudah</span>` : `<span class="status-badge belum">⚠️ Belum</span>`;
-
-                    html += `<tr>
-                        <td>${i + 1}</td>
-                        <td>${storeName}</td>
-                        <td>${staff[2]}</td>
-                        <td>${badge}</td>
-                    </tr>`;
+                    html += `<tr><td>${i + 1}</td><td>${staff[1]}</td><td>${staff[2]}</td><td>${badge}</td></tr>`;
                 });
             }
             tabel.innerHTML = html;
@@ -1346,11 +3235,7 @@
             const validStaffMaster = masterData.filter(row => {
                 const nama = String(row[2] || "").trim();
                 const store = String(row[1] || "").trim();
-                return nama !== "" && 
-                       store !== "" && 
-                       nama.toLowerCase() !== "employee name" && 
-                       nama.toLowerCase() !== "nama" && 
-                       store.toLowerCase() !== "store";
+                return nama !== "" && store !== "" && nama.toLowerCase() !== "employee name" && nama.toLowerCase() !== "nama" && store.toLowerCase() !== "store";
             });
             const totalStaff = validStaffMaster.length;
             
@@ -1364,25 +3249,16 @@
             document.getElementById('sumBelumSubmit').textContent = belumCount;
             document.getElementById('sumPersenProgress').textContent = persenProgress + '%';
 
-            // --- RENDER POWER GAUGE PER AREA MANAGER (AM) ---
+            renderPeopleProgramLevelSummary();
+
             const amMap = new Map();
             validStaffMaster.forEach(row => {
                 let amName = String(row[8] || "").trim();
-                if (!amName || amName.toLowerCase() === "am" || amName.toLowerCase() === "area manager") {
-                    amName = "Unassigned / Lainnya";
-                }
-                
-                if (!amMap.has(amName)) {
-                    amMap.set(amName, { total: 0, sudah: 0 });
-                }
-                
-                let stats = amMap.get(amName);
+                if (!amName || amName.toLowerCase() === "am" || amName.toLowerCase() === "area manager") amName = "Unassigned / Lainnya";
+                if (!amMap.has(amName)) amMap.set(amName, { total: 0, sudah: 0 });
+                const stats = amMap.get(amName);
                 stats.total++;
-                
-                const staffName = cleanStr(row[2]);
-                if (submittedNames.has(staffName)) {
-                    stats.sudah++;
-                }
+                if (submittedNames.has(cleanStr(row[2]))) stats.sudah++;
             });
 
             const amGaugeContainer = document.getElementById('amGaugeContainer');
@@ -1391,19 +3267,13 @@
             if (amMap.size === 0) {
                 amHtml = `<div style="text-align: center; color: var(--text-muted); font-size: 12px;">Tidak ada data Area Manager.</div>`;
             } else {
-                const sortedAm = Array.from(amMap.entries()).sort((a, b) => {
-                    let pctA = a[1].total > 0 ? (a[1].sudah / a[1].total) : 0;
-                    let pctB = b[1].total > 0 ? (b[1].sudah / b[1].total) : 0;
-                    return pctB - pctA;
-                });
-
+                const sortedAm = Array.from(amMap.entries()).sort((a, b) => (b[1].total ? b[1].sudah / b[1].total : 0) - (a[1].total ? a[1].sudah / a[1].total : 0));
                 sortedAm.forEach(([amName, stats]) => {
-                    let percent = stats.total > 0 ? Math.round((stats.sudah / stats.total) * 100) : 0;
+                    const percent = stats.total > 0 ? Math.round((stats.sudah / stats.total) * 100) : 0;
                     const styleObj = getDynamicGaugeStyle(percent);
-
-                    let escapedAmName = amName.replace(/'/g, "\\'");
+                    const escapedAmName = amName.replace(/'/g, "\\'");
                     amHtml += `
-                        <div style="background: rgba(255, 255, 255, 0.03); padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.15);">
+                        <div style="background: rgba(255, 255, 255, 0.03); padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(250, 204, 21, 0.18);">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 12.5px; flex-wrap: wrap; gap: 6px;">
                                 <strong style="color: var(--text-main);">👤 ${amName}</strong>
                                 <div style="display: flex; align-items: center; gap: 8px;">
@@ -1428,15 +3298,13 @@
                 afterDraw(chart) {
                     const { ctx, width, height } = chart;
                     ctx.save();
-                    const text = `${sudahCount}/${totalStaff}`;
                     ctx.font = 'bold 17px sans-serif';
-                    ctx.fillStyle = '#f3e5ab';
+                    ctx.fillStyle = '#fef08a';
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(text, width / 2, height / 2 - 10);
-                    
+                    ctx.fillText(`${sudahCount}/${totalStaff}`, width / 2, height / 2 - 10);
                     ctx.font = '11px sans-serif';
-                    ctx.fillStyle = '#a1a1aa';
+                    ctx.fillStyle = '#9fb3c8';
                     ctx.fillText('Sudah / Total', width / 2, height / 2 + 10);
                     ctx.restore();
                 }
@@ -1448,31 +3316,25 @@
                     labels: [`Sudah Submit (${sudahCount})`, `Belum Submit (${belumCount})`],
                     datasets: [{
                         data: [sudahCount, belumCount],
-                        backgroundColor: ['#10b981', '#f59e0b'],
-                        borderColor: '#181614',
+                        backgroundColor: ['#10b981', '#facc15'],
+                        borderColor: '#0c203d',
                         borderWidth: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: { 
-                            position: 'bottom',
-                            labels: { color: '#e2e8f0', font: { size: 12 } }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.label || '';
-                                    let val = context.raw || 0;
-                                    let total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
-                                    let percentage = total > 0 ? Math.round((val / total) * 100) : 0;
-                                    return ` ${label}: ${val} orang (${percentage}%)`;
-                                }
+                        legend: { position: 'bottom', labels: { color: '#e2e8f0', font: { size: 12 } } },
+                        datalabels: {
+                            color: '#061224',
+                            font: { weight: 'bold', size: 12 },
+                            formatter: (val, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                return sum > 0 ? `${Math.round((val / sum) * 100)}%` : '';
                             }
                         }
                     },
-                    cutout: '66%'
+                    cutout: '64%'
                 },
                 plugins: [centerTextPlugin]
             });
@@ -1491,25 +3353,18 @@
 
             let activeStores = allStoresList;
             if (selectedTrainer) {
-                activeStores = activeStores.filter(storeName => {
-                    const staffInStore = masterData.filter(row => {
-                        const nama = String(row[2] || "").trim();
-                        const isValidName = nama !== "" && nama.toLowerCase() !== "employee name" && nama.toLowerCase() !== "nama";
-                        const storeMatch = cleanStr(row[1]) === cleanStr(storeName);
-                        const trainerMatch = cleanStr(row[10]) === selectedTrainer;
-                        return isValidName && storeMatch && trainerMatch;
-                    });
-                    return staffInStore.length > 0;
-                });
+                activeStores = activeStores.filter(storeName => masterData.some(row => {
+                    const nama = String(row[2] || "").trim();
+                    return nama && nama.toLowerCase() !== "employee name" && cleanStr(row[1]) === cleanStr(storeName) && cleanStr(row[10]) === selectedTrainer;
+                }));
             }
 
-            activeStores.forEach((storeName, idx) => {
+            activeStores.forEach(storeName => {
                 const staffList = masterData.filter(row => {
                     const nama = String(row[2] || "").trim();
-                    const isValidName = nama !== "" && nama.toLowerCase() !== "employee name" && nama.toLowerCase() !== "nama";
                     const storeMatch = cleanStr(row[1]) === cleanStr(storeName);
                     const trainerMatch = !selectedTrainer || cleanStr(row[10]) === selectedTrainer;
-                    return isValidName && storeMatch && trainerMatch;
+                    return nama && nama.toLowerCase() !== "employee name" && storeMatch && trainerMatch;
                 });
                 const total = staffList.length;
                 let sudah = 0;
@@ -1517,11 +3372,8 @@
 
                 staffList.forEach(staff => {
                     const name = String(staff[2] || "").trim();
-                    if (submittedNames.has(cleanStr(name))) {
-                        sudah++;
-                    } else {
-                        belumList.push(name);
-                    }
+                    if (submittedNames.has(cleanStr(name))) sudah++;
+                    else belumList.push(name);
                 });
 
                 if (total > 0) {
@@ -1548,11 +3400,8 @@
 
         function promptAdminPin() {
             const pin = prompt("Masukkan PIN Admin:");
-            if (pin === "3333") {
-                openAdminModal();
-            } else if (pin !== null) {
-                alert("PIN salah! Akses ditolak.");
-            }
+            if (pin === "3333") openAdminModal();
+            else if (pin !== null) alert("PIN salah! Akses ditolak.");
         }
         function openAdminModal() {
             document.getElementById('adminModal').style.display = 'flex';
@@ -1565,14 +3414,12 @@
         function lockDateAction() {
             const dateInput = document.getElementById('lockDateInput').value;
             if (!dateInput) { alert("Pilih tanggal terlebih dahulu!"); return; }
-            
             const expiryTime = new Date().getTime() + (30 * 60 * 1000);
             localStorage.setItem('adminUnlockExpiry', expiryTime);
-            
-            alert(`Kunci dibuka sementara untuk tanggal ${dateInput} dan sekitarnya selama 30 menit ke depan. Setelah itu sistem autolock aktif kembali.`);
+            alert(`Kunci dibuka sementara untuk tanggal ${dateInput} dan sekitarnya selama 30 menit ke depan.`);
             closeAdminModal();
         }
-        function removeLockDate(dStr) {
+        function removeLockDate() {
             localStorage.removeItem('adminUnlockExpiry');
             renderLockedDates();
         }
@@ -1583,9 +3430,274 @@
                 container.innerHTML = "Status: Autolock aktif normal (Tidak ada bypass admin aktif).";
                 return;
             }
-            let minutesLeft = Math.ceil((parseInt(unlockExpiry) - new Date().getTime()) / 60000);
+            const minutesLeft = Math.ceil((parseInt(unlockExpiry) - new Date().getTime()) / 60000);
             container.innerHTML = `<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;"><span style="color:#34d399; font-weight:bold;">🔓 Admin Unlock Aktif (Sisa ~${minutesLeft} menit)</span><button type="button" onclick="removeLockDate()" style="background:#ef4444; color:white; border:none; padding:3px 8px; border-radius:4px; font-size:10.5px; cursor:pointer;">Kunci Sekarang</button></div>`;
         }
+
+        // ==============================
+        // SLIDE SHOW & EXPORT PPTX (ADMIN)
+        // ==============================
+        let currentSlideIndex = 0;
+        let presentationSlides = [];
+
+        function buildPresentationSlides() {
+            const totalStaff = document.getElementById('sumTotalStaff')?.textContent || '0';
+            const sudahSubmit = document.getElementById('sumSudahSubmit')?.textContent || '0';
+            const belumSubmit = document.getElementById('sumBelumSubmit')?.textContent || '0';
+            const persen = document.getElementById('sumPersenProgress')?.textContent || '0%';
+
+            const pplMonth = document.getElementById('pplLatestMonthLabel')?.textContent || '-';
+            const champ = document.getElementById('pplCountChampion')?.textContent || '0';
+            const cand = document.getElementById('pplCountCandidate')?.textContent || '0';
+            const plus = document.getElementById('pplCountPlus')?.textContent || '0';
+            const member = document.getElementById('pplCountMember')?.textContent || '0';
+
+            const prodAccounts = document.getElementById('prodKpiLatestAccounts')?.textContent || '0';
+            const prodMonth = document.getElementById('prodKpiLatestMonth')?.textContent || '-';
+            const prodGrowth = document.getElementById('prodKpiGrowth')?.textContent || '0';
+            const prodComplete = document.getElementById('prodKpiComplete')?.textContent || '0';
+            const prodQuiz = document.getElementById('prodKpiQuizPass')?.textContent || '0%';
+
+            return [
+                {
+                    title: 'Sales Coach Monthly Task Activity',
+                    subtitle: 'Ringkasan Eksekutif Nasional • ' + (prodMonth !== '-' ? prodMonth : new Date().toLocaleDateString('id-ID')),
+                    html: `<div style="font-size:52px; margin-bottom:14px;">📊</div>
+                           <h1 style="margin:0 0 10px 0; color:#fde047; font-size:32px;">Sales Coach Monthly Task Activity</h1>
+                           <p style="color:#9fb3c8; font-size:18px; margin:0;">Laporan Pengumpulan, People Program Level &amp; Produktivitas</p>`,
+                    bullets: ['Total Staff: ' + totalStaff, 'Sudah Submit: ' + sudahSubmit, 'Progres: ' + persen]
+                },
+                {
+                    title: 'Ringkasan Pengumpulan Nasional',
+                    subtitle: 'Status Submit Bulan Berjalan',
+                    html: `<h2 style="color:#fde047; margin:0 0 24px 0; font-size:28px;">📊 Ringkasan Pengumpulan Nasional</h2>
+                           <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; width:100%;">
+                               <div class="stat-card"><h4>Total Staff</h4><div class="val">${totalStaff}</div></div>
+                               <div class="stat-card"><h4>Sudah Submit</h4><div class="val" style="color:#34d399;">${sudahSubmit}</div></div>
+                               <div class="stat-card"><h4>Belum Submit</h4><div class="val" style="color:#fbbf24;">${belumSubmit}</div></div>
+                               <div class="stat-card"><h4>Progres</h4><div class="val" style="color:#fef08a;">${persen}</div></div>
+                           </div>`,
+                    bullets: [
+                        `Total Staff: ${totalStaff}`,
+                        `Sudah Submit: ${sudahSubmit}`,
+                        `Belum Submit: ${belumSubmit}`,
+                        `Progres Selesai: ${persen}`
+                    ]
+                },
+                {
+                    title: `People Program Level (${pplMonth})`,
+                    subtitle: 'Distribusi Level Bulan Terpilih',
+                    html: `<h2 style="color:#fde047; margin:0 0 24px 0; font-size:28px;">🏅 People Program Level (${escapeHtml(pplMonth)})</h2>
+                           <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; width:100%;">
+                               <div class="stat-card"><h4>Apple Champion</h4><div class="val">${champ}</div></div>
+                               <div class="stat-card"><h4>Candidate</h4><div class="val" style="color:#38bdf8;">${cand}</div></div>
+                               <div class="stat-card"><h4>Champion Plus</h4><div class="val" style="color:#34d399;">${plus}</div></div>
+                               <div class="stat-card"><h4>Member</h4><div class="val" style="color:#fde047;">${member}</div></div>
+                           </div>`,
+                    bullets: [
+                        `Apple Champion: ${champ}`,
+                        `Apple Champion Candidate: ${cand}`,
+                        `Apple Champion Plus: ${plus}`,
+                        `Member: ${member}`
+                    ]
+                },
+                {
+                    title: `Analitik Produktivitas (${prodMonth})`,
+                    subtitle: 'KPI Utama Productivity',
+                    html: `<h2 style="color:#fde047; margin:0 0 24px 0; font-size:28px;">🚀 Analitik Produktivitas (${escapeHtml(prodMonth)})</h2>
+                           <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; width:100%;">
+                               <div class="stat-card"><h4>Akun Terbaru</h4><div class="val">${prodAccounts}</div></div>
+                               <div class="stat-card"><h4>Growth</h4><div class="val" style="color:#34d399;">${prodGrowth}</div></div>
+                               <div class="stat-card"><h4>100% Complete</h4><div class="val" style="color:#34d399;">${prodComplete}</div></div>
+                               <div class="stat-card"><h4>Quiz Passed</h4><div class="val" style="color:#38bdf8;">${prodQuiz}</div></div>
+                           </div>`,
+                    bullets: [
+                        `Akun Bulan Terbaru: ${prodAccounts}`,
+                        `Growth: ${prodGrowth}`,
+                        `100% Complete Task: ${prodComplete}`,
+                        `Quiz Passed Rate: ${prodQuiz}`
+                    ]
+                },
+                {
+                    title: `Activity < 75% (4 Wks) — ${window.currentProdUnder75MonthLabel || prodMonth}`,
+                    subtitle: 'Daftar Akun dengan Aktivitas di Bawah 75%',
+                    html: (() => {
+                        const list = window.currentProdUnder75Records || [];
+                        const rowsHtml = list.length
+                            ? list.slice(0, 12).map((r, i) => {
+                                const p = parseActivityPercent(r.activityLast4Weeks);
+                                const pStr = p !== null ? `${p}%` : (r.activityLast4Weeks || '-');
+                                return `<tr><td>${i + 1}</td><td><strong>${escapeHtml(r.fullName || '-')}</strong></td><td>${escapeHtml(r.currentStoreName || '-')}</td><td>${escapeHtml(pStr)}</td></tr>`;
+                            }).join('')
+                            : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">Tidak ada akun dengan Activity &lt; 75%.</td></tr>`;
+                        const extraNote = list.length > 12 ? `<div style="margin-top:8px;font-size:12px;color:var(--text-muted);">Menampilkan 12 dari ${list.length} akun.</div>` : '';
+                        return `<h2 style="color:#fde047; margin:0 0 14px 0; font-size:26px;">⚡ Activity &lt; 75% (4 Wks) — ${escapeHtml(window.currentProdUnder75MonthLabel || prodMonth)} (${list.length} orang)</h2>
+                                <div style="width:100%; max-height:360px; overflow-y:auto;">
+                                    <table class="data-table">
+                                        <thead><tr><th>No</th><th>Nama</th><th>Store</th><th>Activity 4 Wks</th></tr></thead>
+                                        <tbody>${rowsHtml}</tbody>
+                                    </table>
+                                </div>${extraNote}`;
+                    })(),
+                    bullets: (window.currentProdUnder75Records || []).slice(0, 10).map(r => {
+                        const p = parseActivityPercent(r.activityLast4Weeks);
+                        const pStr = p !== null ? `${p}%` : (r.activityLast4Weeks || '-');
+                        return `${r.fullName || '-'} (${r.currentStoreName || '-'}) — ${pStr}`;
+                    })
+                }
+            ];
+        }
+
+        function renderCurrentSlide() {
+            const stage = document.getElementById('slideStage');
+            const counter = document.getElementById('slideCounter');
+            if (!stage || !presentationSlides.length) return;
+            const slide = presentationSlides[currentSlideIndex];
+            stage.innerHTML = slide.html;
+            if (counter) counter.textContent = `${currentSlideIndex + 1} / ${presentationSlides.length}`;
+        }
+
+        function startSlideShow() {
+            presentationSlides = buildPresentationSlides();
+            currentSlideIndex = 0;
+            renderCurrentSlide();
+            closeAdminModal();
+            document.getElementById('slideShowModal').classList.add('active');
+        }
+
+        function closeSlideShow() {
+            document.getElementById('slideShowModal').classList.remove('active');
+        }
+
+        function nextSlide() {
+            if (!presentationSlides.length) return;
+            currentSlideIndex = (currentSlideIndex + 1) % presentationSlides.length;
+            renderCurrentSlide();
+        }
+
+        function prevSlide() {
+            if (!presentationSlides.length) return;
+            currentSlideIndex = (currentSlideIndex - 1 + presentationSlides.length) % presentationSlides.length;
+            renderCurrentSlide();
+        }
+
+        function exportToPptx() {
+            if (typeof PptxGenJS === 'undefined') {
+                alert('Library Export PPTX belum termuat. Pastikan perangkat terhubung ke internet.');
+                return;
+            }
+            const slides = buildPresentationSlides();
+            const pptx = new PptxGenJS();
+            pptx.layout = 'LAYOUT_16x9';
+            pptx.title = 'Sales Coach Monthly Task Activity';
+
+            slides.forEach((s, idx) => {
+                const slide = pptx.addSlide();
+                slide.background = { color: '071830' };
+                slide.addText(s.title, {
+                    x: 0.6, y: 0.6, w: 8.8, h: 0.8,
+                    fontSize: idx === 0 ? 34 : 26,
+                    bold: true, color: 'FDE047'
+                });
+                slide.addText(s.subtitle || '', {
+                    x: 0.6, y: 1.4, w: 8.8, h: 0.5,
+                    fontSize: 16, color: '9FB3C8'
+                });
+                if (Array.isArray(s.bullets) && s.bullets.length) {
+                    const textItems = s.bullets.map(b => ({ text: b, options: { bullet: true, color: 'F8FAFC', fontSize: 20, breakLine: true } }));
+                    slide.addText(textItems, { x: 0.8, y: 2.2, w: 8.4, h: 3.0, lineSpacing: 34 });
+                }
+                slide.addText('Sales Coach Monthly Task Activity • Slide ' + (idx + 1), {
+                    x: 0.6, y: 5.1, w: 8.8, h: 0.4, fontSize: 10, color: '64748B'
+                });
+            });
+
+            pptx.writeFile({ fileName: 'Sales_Coach_Monthly_Report.pptx' });
+        }
+
+        // ==============================
+        // GALERI BUKTI SCREENSHOT
+        // ==============================
+        function populateGalleryStoreDatalist() {
+            const dl = document.getElementById('galleryStoreDatalist');
+            if (!dl) return;
+            const storeSet = new Set(allStoresList);
+            submitHistory.forEach(r => {
+                const s = String(r[2] || '').trim();
+                if (s) storeSet.add(s);
+            });
+            dl.innerHTML = Array.from(storeSet)
+                .sort((a, b) => a.localeCompare(b, 'id'))
+                .map(s => `<option value="${escapeHtml(s)}"></option>`)
+                .join('');
+        }
+
+        function resetGalleryFilters() {
+            const sEl = document.getElementById('filterGalleryStore');
+            const nEl = document.getElementById('filterGalleryName');
+            if (sEl) sEl.value = '';
+            if (nEl) nEl.value = '';
+            renderGalleryTab();
+        }
+
+        function renderGalleryTab() {
+            populateGalleryStoreDatalist();
+            const grid = document.getElementById('galleryGrid');
+            const info = document.getElementById('galleryCountInfo');
+            if (!grid) return;
+
+            const storeQ = cleanStr(document.getElementById('filterGalleryStore')?.value || '');
+            const nameQ = cleanStr(document.getElementById('filterGalleryName')?.value || '');
+
+            const items = (submitHistory || [])
+                .map(row => {
+                    let imgUrl = extractImageUrl(row[3]);
+                    if (!imgUrl && Array.isArray(row)) {
+                        for (let i = 4; i < row.length; i++) {
+                            const cand = extractImageUrl(row[i]);
+                            if (cand) { imgUrl = cand; break; }
+                        }
+                    }
+                    return {
+                        date: formatTanggalDisplay(row[0]),
+                        name: String(row[1] || '').trim(),
+                        store: String(row[2] || '').trim(),
+                        imgUrl
+                    };
+                })
+                .filter(it => it.imgUrl)
+                .filter(it => {
+                    if (storeQ && !cleanStr(it.store).includes(storeQ)) return false;
+                    if (nameQ && !cleanStr(it.name).includes(nameQ)) return false;
+                    return true;
+                })
+                .sort((a, b) => {
+                    const da = new Date(a.date).getTime();
+                    const db = new Date(b.date).getTime();
+                    const va = isNaN(da) ? 0 : da;
+                    const vb = isNaN(db) ? 0 : db;
+                    return vb - va;
+                });
+
+            if (info) {
+                info.textContent = `Menampilkan ${items.length} screenshot bukti submit`;
+            }
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 24px;">Tidak ada screenshot yang cocok dengan filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(it => `
+                <div style="background: rgba(7, 19, 38, 0.8); border: 1px solid var(--border-gold-shine); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+                    <img src="${escapeHtml(it.imgUrl)}" alt="${escapeHtml(it.name)}" onclick="openModal('${escapeHtml(it.imgUrl)}')" title="Klik untuk memperbesar" loading="lazy" onerror="this.onerror=null; this.style.objectFit='contain'; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22240%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%230d2342%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23fef08a%22 font-family=%22sans-serif%22 font-size=%2216%22>Bukti tidak dapat dimuat</text></svg>';" style="width: 100%; height: 145px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(250,204,21,0.35); cursor: pointer;">
+                    <div style="font-weight: 700; color: var(--gold-light); font-size: 13px;">${escapeHtml(it.name || '-')}</div>
+                    <div style="font-size: 11.5px; color: var(--text-main);">${escapeHtml(it.store || '-')}</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Tanggal: ${escapeHtml(it.date || '-')}</div>
+                </div>
+            `).join('');
+        }
+
     </script>
 </body>
 </html>
